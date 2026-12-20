@@ -1,4 +1,5 @@
 "use client";
+import { Posting, jobTitle, prompts } from "./Posting";
 import { routes } from "./routes";
 import { Autosave, Recovery, forget } from "./Recovery";
 import { Tracker, Schedule, countdown } from "./Tracker";
@@ -66,6 +67,7 @@ export default function Workspace({
     [doc, D] = useState<Doc>(),
     [focus, F] = useState(""),
     [busy, B] = useState(false);
+  const [sourceURL, setURL] = useState("");
   const [question, setQuestion] = useState("");
   const [job, J] = useState(""),
     [title, T] = useState(""),
@@ -701,32 +703,58 @@ export default function Workspace({
             {p === 3 && (
               <section className="card">
                 {d.role && <p>{targetLabel(target, en)}</p>}
-                {field(t("회사 · 직무", "Company · role"), title, T)}
+                <Posting
+                  en={en}
+                  hasJob={!!job.trim()}
+                  apply={(name, body, url) => {
+                    T(name);
+                    J(body);
+                    setURL(url);
+                    setQuestion("");
+                    analyze(body);
+                    M("KR");
+                    H("자기소개서");
+                    if (!locations("KR").includes(region)) setRegion("");
+                  }}
+                />
+                {sourceURL && (
+                  <a href={sourceURL} target="_blank" rel="noreferrer">
+                    {t("원본 공고 열기", "View posting")}
+                  </a>
+                )}
                 {field(
                   t("채용공고 붙여넣기", "Paste job description"),
                   job,
                   (s) => {
+                    if (!title || title === jobTitle(job)) T(jobTitle(s));
                     J(s);
-                    setQuestion("");
+                    if (!s.trim()) {
+                      setQuestion("");
+                      setURL("");
+                    }
                     analyze(s);
                   },
                   true,
                 )}
-                {field(
-                  t(
-                    "추출한 키워드 · 쉼표로 수정 가능",
-                    "Keywords · edit with commas",
-                  ),
-                  keys,
-                  (s) => {
-                    K(s);
-                    P(
-                      rank(tags(s), d.items)
-                        .filter((m) => m.hits.length)
-                        .map((m) => m.x.id),
-                    );
-                  },
-                )}
+                {field(t("회사 · 직무", "Company · role"), title, T)}
+                <details>
+                  <summary>{t("키워드 직접 수정", "Edit keywords")}</summary>{" "}
+                  {field(
+                    t(
+                      "추출한 키워드 · 쉼표로 수정 가능",
+                      "Keywords · edit with commas",
+                    ),
+                    keys,
+                    (s) => {
+                      K(s);
+                      P(
+                        rank(tags(s), d.items)
+                          .filter((m) => m.hits.length)
+                          .map((m) => m.x.id),
+                      );
+                    },
+                  )}
+                </details>
                 <JobReview en={en} job={job} keys={keys} items={selected} />
                 <h3>{t("경험 선택", "Select experiences")}</h3>
                 {matches.map(({ x, hits }) => (
@@ -786,6 +814,20 @@ export default function Workspace({
                     languages,
                   )}
                 </div>
+                {kind === "자기소개서" && (
+                  <div className="choices">
+                    {prompts(job, lang === "en").map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        aria-pressed={question === v}
+                        onClick={() => setQuestion(v)}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {kind === "자기소개서" &&
                   field(
                     t(

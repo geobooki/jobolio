@@ -431,3 +431,26 @@ summary {
   padding: 18px;
   font-size: 15px;
 }
+.choices {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.choices button {
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 8px 13px;
+  background: white;
+  border: 1px solid #b3d8d6;
+  color: #225f63;
+  border-radius: 16px;
+  text-align: left;
+}
+.choices button:hover,
+.choices button[aria-pressed="true"] {
+  background: var(--mint);
+  border-color: var(--primary);
+}
+.choices button[aria-pressed="true"]::before {
+  content: "✓";
+}
