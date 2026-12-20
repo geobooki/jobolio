@@ -373,6 +373,210 @@ export default function Workspace({ live }: { live: boolean }) {
                 {p === 1 && !edit && add}
               </div>
             )}
+            {(p === 1 || p === 2) && !edit && (
+              <section className="card">
+                {p === 2 && (
+                  <button className="primary" onClick={() => start(fresh(), 2)}>
+                    {t("새 인터뷰 시작", "New interview")}
+                  </button>
+                )}
+                {d.items.map((x) => (
+                  <button
+                    className="row"
+                    key={x.id}
+                    onClick={() => start(x, p)}
+                  >
+                    <FolderOpen />
+                    <span>
+                      {x.title}
+                      <small>{x.skills}</small>
+                    </span>
+                    <ChevronRight />
+                  </button>
+                ))}
+                {!d.items.length && (
+                  <p>
+                    {t(
+                      "새 경험을 추가해 주세요.",
+                      "Add your first experience.",
+                    )}
+                  </p>
+                )}
+              </section>
+            )}
+            {edit && (
+              <form
+                className="card"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!edit.title.trim()) return;
+                  keep(edit);
+                  if (focus) {
+                    P([...picked, edit.id]);
+                    go(3);
+                  } else go(1);
+                }}
+              >
+                {field(
+                  t("경험 제목", "Experience title"),
+                  edit.title,
+                  (s) => E({ ...edit, title: s }),
+                  false,
+                  true,
+                )}
+                {field(
+                  t("경험 설명", "Description"),
+                  edit.notes,
+                  (s) => E({ ...edit, notes: s }),
+                  true,
+                )}
+                {field(
+                  t("스킬 (쉼표로 구분)", "Skills (comma separated)"),
+                  edit.skills,
+                  (s) => E({ ...edit, skills: s }),
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    E({
+                      ...edit,
+                      skills: tags(
+                        [edit.skills, ...extract(facts(edit))].join(","),
+                      ).join(", "),
+                    })
+                  }
+                >
+                  <Sparkles />
+                  {t("스킬 추출", "Extract skills")}
+                </button>
+                {edit.answers.map((a, i) => (
+                  <div key={i}>
+                    {field(
+                      questions[+intl][i] || t("추가 답변", "More details"),
+                      a,
+                      (s) =>
+                        E({
+                          ...edit,
+                          answers: edit.answers.map((v, j) =>
+                            j === i ? s : v,
+                          ),
+                        }),
+                    )}
+                  </div>
+                ))}
+                {p === 1 ? (
+                  <button type="button" onClick={() => start(edit, 2)}>
+                    <MessagesSquare />
+                    {t("AI 인터뷰 시작", "Start AI interview")}
+                  </button>
+                ) : (
+                  <>
+                    <p>
+                      {live
+                        ? t(
+                            "AI 질문 요청 시 경험 내용이 OpenAI로 전송됩니다.",
+                            "AI questions send this experience to OpenAI.",
+                          )
+                        : t(
+                            "연습 모드 · 기본 질문으로 진행해요.",
+                            "Practice mode · guided questions",
+                          )}
+                    </p>
+                    {live && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          run(async () =>
+                            Q(
+                              await generate("ask", {
+                                edit,
+                                focus,
+                                language: d.interview,
+                              }),
+                            ),
+                          )
+                        }
+                      >
+                        + {t("AI 후속 질문 받기", "Ask AI for a follow-up")}
+                      </button>
+                    )}
+                    {prompt && (focus || q || deep || index < 3) ? (
+                      <div className="question" key={index}>
+                        <b>{prompt}</b>
+                        <textarea aria-label="Answer" />
+                        <div className="bar">
+                          {[true, false].map((skip) => (
+                            <button
+                              type="button"
+                              key={String(skip)}
+                              onClick={(e) => {
+                                const a = skip
+                                  ? ""
+                                  : e.currentTarget
+                                      .closest(".question")!
+                                      .querySelector("textarea")!
+                                      .value.trim();
+                                if (!skip && !a) return;
+                                E({ ...edit, answers: [...edit.answers, a] });
+                                Q("");
+                                if (focus) {
+                                  if (!skip) {
+                                    if (!edit.title.trim()) return;
+                                    keep({
+                                      ...edit,
+                                      answers: [...edit.answers, a],
+                                    });
+                                    P([...picked, edit.id]);
+                                  }
+                                  go(3);
+                                }
+                              }}
+                            >
+                              {skip
+                                ? t("건너뛰기", "Skip")
+                                : t("답변 추가", "Add answer")}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : index < 5 ? (
+                      <button type="button" onClick={() => G(true)}>
+                        {t("심층 질문 계속하기", "Go deeper")}
+                      </button>
+                    ) : null}
+                  </>
+                )}
+                <div className="bar">
+                  <button className="primary">{t("저장", "Save")}</button>
+                  <button type="button" onClick={() => go(1)}>
+                    {t("취소", "Cancel")}
+                  </button>
+                  {d.items.some((x) => x.id === edit.id) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (
+                          confirm(
+                            t(
+                              "저장된 지원서 사본은 유지됩니다. 삭제할까요?",
+                              "Saved documents keep their copies. Delete?",
+                            ),
+                          )
+                        ) {
+                          save({
+                            ...d,
+                            items: d.items.filter((x) => x.id !== edit.id),
+                          });
+                          go(1);
+                        }
+                      }}
+                    >
+                      <Trash2 />
+                    </button>
+                  )}
+                </div>
+              </form>
+            )}
             {p === 5 && (
               <>
                 <form
