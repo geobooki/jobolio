@@ -304,15 +304,24 @@ export default function Workspace({ live }: { live: boolean }) {
       <main>
         <header>
           <b>{nav[p]}</b>
-          <button
-            onClick={() => {
-              english(!en);
-              localStorage.setItem("locale", en ? "ko" : "en");
-            }}
-          >
-            <Globe2 />
-            {en ? "한국어" : "EN"}
-          </button>
+          <label className="locale">
+            <Globe2 aria-hidden />
+            <select
+              aria-label={t("화면 언어", "Display language")}
+              value={en ? "en" : "ko"}
+              onChange={(e) => {
+                english(e.target.value === "en");
+                localStorage.setItem("locale", e.target.value);
+              }}
+            >
+              <option lang="ko" value="ko">
+                한국어
+              </option>
+              <option lang="en" value="en">
+                English
+              </option>
+            </select>
+          </label>
         </header>
         <fieldset disabled={busy}>
           <div className="content">
