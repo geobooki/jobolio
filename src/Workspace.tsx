@@ -1,4 +1,5 @@
 "use client";
+import { JobReview } from "./JobReview";
 import { ResumeImport } from "./ResumeImport";
 import { UserRound } from "lucide-react";
 import { Profile, profileBlock } from "./Profile";
@@ -676,8 +677,16 @@ export default function Workspace({ live }: { live: boolean }) {
                     "Keywords · edit with commas",
                   ),
                   keys,
-                  K,
+                  (s) => {
+                    K(s);
+                    P(
+                      rank(tags(s), d.items)
+                        .filter((m) => m.hits.length)
+                        .map((m) => m.x.id),
+                    );
+                  },
                 )}
+                <JobReview en={en} job={job} keys={keys} items={selected} />
                 <h3>{t("경험 선택", "Select experiences")}</h3>
                 {matches.map(({ x, hits }) => (
                   <label key={x.id} className="row">

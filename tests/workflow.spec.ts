@@ -29,8 +29,13 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   await click("저장");
   await click("공고 매칭");
   await page.getByLabel("회사 · 직무").fill("Jobolio");
-  await page.getByLabel("채용공고").fill("React, AWS");
+  await page.getByLabel("채용공고").fill("필수: React\n우대: AWS");
   await expect(page.getByRole("checkbox")).toBeChecked();
+  await expect(page.getByText("필수 · 1/1")).toBeVisible();
+  await expect(page.getByText("우대 · 0/1")).toBeVisible();
+  await page.getByRole("checkbox").uncheck();
+  await expect(page.getByText("필수 · 0/1")).toBeVisible();
+  await page.getByRole("checkbox").check();
   await expect(page.getByText(/AWS ·/)).toBeVisible();
   await click("지원서 초안 만들기");
   await expect(page.getByLabel("Draft")).toHaveValue(/검색 개선/);
