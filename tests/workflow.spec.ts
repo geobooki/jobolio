@@ -37,3 +37,16 @@ test("모바일 언어 변경", async ({ page }) => {
     375,
   );
 });
+test("추가 버튼 없이 인터뷰 답변 저장", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("nav").getByText("AI 인터뷰").click();
+  await page.getByText("새 인터뷰 시작").click();
+  await page.getByLabel("경험 제목").fill("업무 자동화");
+  await page.getByLabel("Answer").fill("수기 입력 개선");
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  await page.getByText("업무 자동화").click();
+  await expect(page.getByLabel("어떤 문제")).toHaveValue("수기 입력 개선");
+});
+test("연습 모드는 외부 AI 호출 차단", async ({ request }) => {
+  expect((await request.post("/api/ai", { data: {} })).status()).toBe(503);
+});

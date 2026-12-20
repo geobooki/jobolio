@@ -63,6 +63,7 @@ export default function Workspace({ live }: { live: boolean }) {
     [kind, H] = useState("Resume"),
     [lang, L] = useState("en"),
     [market, M] = useState("US"),
+    [answer, setAnswer] = useState(""),
     [q, Q] = useState(""),
     [deep, G] = useState(false);
   const t = (a: string, b: string) => (en ? b : a);
@@ -113,6 +114,7 @@ export default function Workspace({ live }: { live: boolean }) {
     document.documentElement.lang = en ? "en" : "ko";
   }, [en]);
   function go(n: number) {
+    setAnswer("");
     page(n);
     E(undefined);
     D(undefined);
@@ -156,6 +158,16 @@ export default function Workspace({ live }: { live: boolean }) {
           ? "What did you do with "
           : "이 역량을 활용한 구체적인 사례가 있나요? ") + focus
       : questions[+intl][index]);
+  function answered(x: Item, a: string): Item {
+    return {
+      ...x,
+      answers: [...x.answers, a],
+      prompts: [
+        ...x.answers.map((_, i) => x.prompts?.[i] || questions[+intl][i] || ""),
+        prompt || "",
+      ],
+    };
+  }
   const field = (
     label: string,
     value: string,
@@ -410,7 +422,8 @@ export default function Workspace({ live }: { live: boolean }) {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!edit.title.trim()) return;
-                  keep(edit);
+                  if (focus && !answer.trim() && !edit.notes.trim()) return;
+                  keep(answer.trim() ? answered(edit, answer.trim()) : edit);
                   if (focus) {
                     P([...picked, edit.id]);
                     go(3);
@@ -452,7 +465,9 @@ export default function Workspace({ live }: { live: boolean }) {
                 {edit.answers.map((a, i) => (
                   <div key={i}>
                     {field(
-                      questions[+intl][i] || t("추가 답변", "More details"),
+                      edit.prompts?.[i] ||
+                        questions[+intl][i] ||
+                        t("추가 답변", "More details"),
                       a,
                       (s) =>
                         E({
@@ -503,33 +518,32 @@ export default function Workspace({ live }: { live: boolean }) {
                     {prompt && (focus || q || deep || index < 3) ? (
                       <div className="question" key={index}>
                         <b>{prompt}</b>
-                        <textarea aria-label="Answer" />
+                        <textarea
+                          aria-label="Answer"
+                          value={answer}
+                          onChange={(e) => setAnswer(e.target.value)}
+                        />
                         <div className="bar">
                           {[true, false].map((skip) => (
                             <button
                               type="button"
                               key={String(skip)}
-                              onClick={(e) => {
-                                const a = skip
-                                  ? ""
-                                  : e.currentTarget
-                                      .closest(".question")!
-                                      .querySelector("textarea")!
-                                      .value.trim();
+                              onClick={() => {
+                                const a = skip ? "" : answer.trim();
                                 if (!skip && !a) return;
-                                E({ ...edit, answers: [...edit.answers, a] });
-                                Q("");
+                                const next = answered(edit, a);
                                 if (focus) {
                                   if (!skip) {
                                     if (!edit.title.trim()) return;
-                                    keep({
-                                      ...edit,
-                                      answers: [...edit.answers, a],
-                                    });
+                                    keep(next);
                                     P([...picked, edit.id]);
                                   }
                                   go(3);
+                                  return;
                                 }
+                                E(next);
+                                Q("");
+                                setAnswer("");
                               }}
                             >
                               {skip

@@ -6,6 +6,7 @@ const item = z.object({
   skills: str,
   notes: str,
   answers: z.array(str),
+  prompts: z.array(str).optional(),
 });
 export type Item = z.infer<typeof item>;
 const doc = z.object({
