@@ -47,7 +47,10 @@ groups.forEach(([[family], roles], i) => {
       }, data);
       await page.goto("/");
       const click = (name: string) =>
-        page.getByRole("button", { name, exact: true }).click();
+        page
+          .getByRole("button", { name, exact: true })
+          .or(page.getByRole("link", { name, exact: true }))
+          .click();
       const choose = (name: string, value: string) =>
         page.locator("[name=" + name + "]").selectOption(value);
       await click("환경 설정");
@@ -62,7 +65,7 @@ groups.forEach(([[family], roles], i) => {
       await choose("language", resolved === "KR" ? "ko" : "en");
       await click("설정 저장");
       await page.reload();
-      await expect(page.locator(".hero button")).toHaveText(role);
+      await expect(page.locator(".hero a")).toHaveText(role);
       await click("AI 인터뷰");
       await click("새 인터뷰 시작");
       await expect(page.locator(".question b")).toContainText(

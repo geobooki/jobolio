@@ -2,7 +2,10 @@ import { test, expect } from "@playwright/test";
 test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async ({ page }) => {
   await page.goto("/");
   const click = (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+    page
+      .getByRole("button", { name, exact: true })
+      .or(page.getByRole("link", { name, exact: true }))
+      .click();
   await click("지원 방향 설정하기");
   await page
     .getByRole("combobox", { name: "희망 직무" })
@@ -114,7 +117,7 @@ test("직무 선택과 언어 전환 및 이전 입력 보존", async ({ page })
     localStorage.setItem("jobolio.v1", JSON.stringify(d));
   });
   await page.reload();
-  await page.getByText("기존 직무").click();
+  await expect(page).toHaveURL(/settings$/);
   await expect(role).toHaveValue("기존 직무");
 });
 test("진행 중인 경험 저장 및 수정", async ({ page }) => {

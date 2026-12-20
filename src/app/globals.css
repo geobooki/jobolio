@@ -20,6 +20,7 @@ body {
   letter-spacing: -0.025em;
 }
 button,
+a,
 .row,
 header,
 .bar,
@@ -28,7 +29,8 @@ header,
   align-items: center;
   gap: 10px;
 }
-button {
+button,
+a {
   cursor: pointer;
   font-weight: 600;
   font-size: 15px;
@@ -36,11 +38,13 @@ button {
   overflow-wrap: anywhere;
 }
 button:focus-visible,
+a:focus-visible,
 summary:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
-button:hover {
+button:hover,
+a:hover {
   color: var(--accent);
 }
 button:disabled {
@@ -84,7 +88,7 @@ i svg {
   width: 24px;
   height: 24px;
 }
-nav button {
+nav a {
   color: #466071;
   padding: 13px 17px;
   gap: 14px;
@@ -93,12 +97,12 @@ nav button {
   border-radius: 12px;
   font-size: 16px;
 }
-nav button:hover,
+nav a:hover,
 .active {
   background: var(--mint);
   color: var(--accent);
 }
-nav button:last-child {
+nav a:last-child {
   margin-top: 34px;
 }
 .bottom {
@@ -174,7 +178,8 @@ p {
   background: var(--primary-hover);
   color: white;
 }
-.hero button {
+.hero a {
+  width: fit-content;
   margin-top: 25px;
 }
 h2 {
@@ -332,8 +337,8 @@ summary {
     overflow: auto;
     margin-top: 13px;
   }
-  nav button,
-  nav button:last-child {
+  nav a,
+  nav a:last-child {
     margin: 0;
     white-space: nowrap;
     font-size: 14px;

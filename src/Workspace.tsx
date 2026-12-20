@@ -1,4 +1,5 @@
 "use client";
+import { routes } from "./routes";
 import { Autosave, Recovery, forget } from "./Recovery";
 import { Tracker, Schedule, countdown } from "./Tracker";
 import { ReviewDraft } from "./ReviewDraft";
@@ -50,10 +51,17 @@ const fresh = (): Item => ({
   answers: [],
 });
 const key = "jobolio.v1";
-export default function Workspace({ live }: { live: boolean }) {
+export default function Workspace({
+  live,
+  initial = 0,
+}: {
+  live: boolean;
+  initial?: number;
+}) {
   const [d, set] = useState<Data>(empty),
     [en, english] = useState(false),
-    [p, page] = useState(0),
+    [p, page] = useState(initial),
+    [ready, setReady] = useState(false),
     [edit, E] = useState<Item>(),
     [doc, D] = useState<Doc>(),
     [focus, F] = useState(""),
@@ -115,13 +123,60 @@ export default function Workspace({ live }: { live: boolean }) {
         english(localStorage.getItem("locale") === "en");
       } catch {
         alert("저장 데이터 확인 필요 / Check local storage");
+      } finally {
+        setReady(true);
       }
     });
   }, []);
   useEffect(() => {
     document.documentElement.lang = en ? "en" : "ko";
   }, [en]);
+  useEffect(() => {
+    const back = () => {
+      const i = routes.indexOf(location.pathname);
+      if (i >= 0) show(i);
+    };
+    const sync = (event: StorageEvent) => {
+      if (event.key === key) {
+        const data = schema.safeParse(
+          JSON.parse(event.newValue || "null") || empty,
+        );
+        if (data.success) set(data.data);
+      }
+    };
+    window.addEventListener("popstate", back);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("popstate", back);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  useEffect(() => {
+    document.title = nav[p] + " | Jobolio";
+  }, [nav, p]);
+  function link(n: number, action = () => go(n)) {
+    return {
+      href: routes[n],
+      onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
+        if (
+          event.button ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        event.preventDefault();
+        action();
+      },
+    };
+  }
   function go(n: number) {
+    if (location.pathname !== routes[n])
+      window.history.pushState(null, "", routes[n]);
+    show(n);
+  }
+  function show(n: number) {
     setAnswer("");
     page(n);
     E(undefined);
@@ -258,21 +313,22 @@ export default function Workspace({ live }: { live: boolean }) {
   return (
     <div className="shell">
       <aside>
-        <button className="logo" onClick={() => go(0)}>
+        <a className="logo" {...link(0)}>
           <i aria-hidden />
           Jobolio
-        </button>
+        </a>
         <nav>
           {nav.map((v, i) => {
             return (
-              <button
+              <a
                 key={i}
                 className={p === i ? "active" : ""}
-                onClick={() => go(i)}
+                aria-current={p === i ? "page" : undefined}
+                {...link(i)}
               >
                 <Glyph index={i} />
                 {v}
-              </button>
+              </a>
             );
           })}
         </nav>
@@ -322,19 +378,21 @@ export default function Workspace({ live }: { live: boolean }) {
                       "Turn your stories into a tailored application.",
                     )}
                   </p>
-                  <button className="primary" onClick={() => go(5)}>
+                  <a className="primary" {...link(5)}>
                     {roleLabel(d.role, en) ||
                       t("지원 방향 설정하기", "Set preferences")}
                     <ArrowRight />
-                  </button>
+                  </a>
                 </section>
                 <h2>{t("빠른 시작", "Quick start")}</h2>
                 <div className="grid gap-4 md:grid-cols-3">
                   {[1, 2, 3].map((glyph, i) => (
-                    <button
+                    <a
                       className={"card action a" + i}
                       key={i}
-                      onClick={() => (i === 2 ? go(3) : start(fresh(), i + 1))}
+                      {...link(i + 1, () =>
+                        i === 2 ? go(3) : start(fresh(), i + 1),
+                      )}
                     >
                       <i>
                         <Glyph index={glyph} />
@@ -367,7 +425,7 @@ export default function Workspace({ live }: { live: boolean }) {
                           ][i]
                         }
                       </small>
-                    </button>
+                    </a>
                   ))}
                 </div>
                 <div className="bar">
@@ -988,7 +1046,7 @@ export default function Workspace({ live }: { live: boolean }) {
                   </div>
                 </section>
               ))}
-            {p === 6 && (
+            {ready && p === 6 && (
               <Profile
                 data={d.profile}
                 en={en}
@@ -998,7 +1056,7 @@ export default function Workspace({ live }: { live: boolean }) {
                 }}
               />
             )}
-            {p === 5 && (
+            {ready && p === 5 && (
               <>
                 <form
                   className="card"
