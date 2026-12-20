@@ -73,12 +73,12 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
 test("모바일 언어 변경", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
-  await page.getByLabel("화면 언어").selectOption("en");
+  await page.getByRole("button", { name: "한국어", exact: true }).click();
   await expect(page.getByText("Quick start")).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Display language")).toHaveValue("en");
-  await page.getByLabel("Display language").selectOption("ko");
-  await expect(page.getByLabel("화면 언어")).toHaveValue("ko");
+  await expect(page.locator("header button")).toHaveText("English");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(page.locator("header button")).toHaveText("한국어");
   await expect(page.getByText("빠른 시작")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     375,
@@ -108,7 +108,7 @@ test("직무 선택과 언어 전환 및 이전 입력 보존", async ({ page })
   await page.locator("[name=level]").selectOption("experienced");
   await page.getByText("설정 저장").click();
   await page.reload();
-  await page.getByLabel("화면 언어").selectOption("en");
+  await page.getByRole("button", { name: "한국어", exact: true }).click();
   await page.getByText("Data Analyst").click();
   await expect(role).toHaveValue("데이터 분석가");
   await page.evaluate(() => {
