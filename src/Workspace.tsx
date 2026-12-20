@@ -1,4 +1,6 @@
 "use client";
+import { UserRound } from "lucide-react";
+import { Profile, profileBlock } from "./Profile";
 import { ExperienceDetails } from "./ExperienceDetails";
 import { experienceSummary } from "./model";
 import {
@@ -49,6 +51,7 @@ const icons = [
   BriefcaseBusiness,
   Files,
   Settings2,
+  UserRound,
 ];
 const id = () => crypto.randomUUID();
 const fresh = (): Item => ({
@@ -86,6 +89,7 @@ export default function Workspace({ live }: { live: boolean }) {
         "Job matching",
         "Applications",
         "Preferences",
+        "Profile",
       ]
     : [
         "홈",
@@ -94,6 +98,7 @@ export default function Workspace({ live }: { live: boolean }) {
         "공고 매칭",
         "지원서 관리",
         "환경 설정",
+        "내 프로필",
       ];
   const stages = en
     ? ["Draft", "Applied", "Interview", "Offer", "Rejected"]
@@ -794,6 +799,7 @@ export default function Workspace({ live }: { live: boolean }) {
                         kind,
                         market,
                         sources: selected,
+                        language: lang,
                         target,
                         job,
                         stage: 0,
@@ -843,6 +849,34 @@ export default function Workspace({ live }: { live: boolean }) {
                     stages,
                     (s) => D({ ...doc, stage: stages.indexOf(s) }),
                   )}
+                  {d.profile &&
+                    profileBlock(d.profile, doc.language === "en") && (
+                      <details>
+                        <summary>
+                          {t("프로필 정보 추가", "Insert profile")}
+                        </summary>
+                        <p>{profileBlock(d.profile, doc.language === "en")}</p>
+                        <button
+                          disabled={doc.text.includes(
+                            profileBlock(d.profile, doc.language === "en"),
+                          )}
+                          onClick={() =>
+                            D({
+                              ...doc,
+                              text:
+                                profileBlock(
+                                  d.profile!,
+                                  doc.language === "en",
+                                ) +
+                                "\n\n" +
+                                doc.text,
+                            })
+                          }
+                        >
+                          {t("위 정보를 문서 앞에 추가", "Insert above draft")}
+                        </button>
+                      </details>
+                    )}
                   <textarea
                     className="document"
                     aria-label="Draft"
@@ -902,6 +936,16 @@ export default function Workspace({ live }: { live: boolean }) {
                   </div>
                 </section>
               ))}
+            {p === 6 && (
+              <Profile
+                data={d.profile}
+                en={en}
+                submit={(profile) => {
+                  save({ ...d, profile });
+                  go(0);
+                }}
+              />
+            )}
             {p === 5 && (
               <>
                 <form

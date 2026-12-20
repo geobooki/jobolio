@@ -22,6 +22,7 @@ const doc = z.object({
   id: str,
   title: str,
   job: str,
+  language: str.optional(),
   target: z.object({ ...preferences, role: str }).optional(),
   text: str,
   versions: z
@@ -34,6 +35,20 @@ const doc = z.object({
 });
 export type Doc = z.infer<typeof doc>;
 export const schema = z.object({
+  profile: z
+    .object({
+      name: str,
+      english: str,
+      email: str,
+      phone: str,
+      portfolio: str,
+      years: str,
+      education: str,
+      certificates: str,
+      languages: str,
+      permit: str,
+    })
+    .optional(),
   ...preferences,
   role: str,
   market: str,
