@@ -1,3 +1,4 @@
+import Workspace from "../Workspace";
 export default function Home() {
-  return <main>Jobolio</main>;
+  return <Workspace live={process.env.AI_MODE === "live"} />;
 }

@@ -1,1 +1,393 @@
 @import "tailwindcss";
+:root {
+  --orange: #e84b21;
+  --line: #ebeae7;
+  --muted: #747574;
+}
+body {
+  font:
+    16px/1.55 "Pretendard Variable",
+    sans-serif;
+  color: #272624;
+  background: #fafaf9;
+  letter-spacing: -0.025em;
+}
+button,
+.row,
+header,
+.bar,
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  transition: 0.18s;
+  overflow-wrap: anywhere;
+}
+button:hover {
+  color: var(--orange);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+  flex-shrink: 0;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 235px;
+  background: white;
+  border-right: 1px solid var(--line);
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+}
+.logo {
+  font: bold 28px Arial;
+  letter-spacing: -1.6px;
+  margin: 0 13px 48px;
+}
+i {
+  display: grid;
+  place-items: center;
+  background: #ff6035;
+  color: white;
+  border-radius: 11px;
+  width: 36px;
+  height: 36px;
+}
+i svg {
+  width: 24px;
+  height: 24px;
+}
+nav button {
+  color: #60605e;
+  padding: 13px 17px;
+  gap: 14px;
+  margin-bottom: 6px;
+  width: 100%;
+  border-radius: 12px;
+  font-size: 16px;
+}
+nav button:hover,
+.active {
+  background: #fff1e9;
+  color: var(--orange);
+}
+nav button:last-child {
+  margin-top: 34px;
+}
+.bottom {
+  margin: auto auto 0;
+}
+main {
+  margin-left: 235px;
+}
+header {
+  height: 78px;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  padding: 0 5%;
+  background: white;
+}
+header button {
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+  border-radius: 24px;
+  font-size: 13px;
+}
+.content {
+  width: 90%;
+  max-width: 1080px;
+  margin: 36px auto 80px;
+}
+.hero {
+  background:
+    url(/folder.svg) no-repeat right 5% center/40% 96%,
+    linear-gradient(110deg, #fff1df, #ffe1d0);
+  padding: 38px 5%;
+  border-radius: 25px;
+}
+.eyebrow {
+  font: bold 12px Arial;
+  letter-spacing: 1.6px;
+  color: #ce4920;
+}
+h1 {
+  font-size: clamp(34px, 3vw, 47px);
+  letter-spacing: -0.055em;
+  line-height: 1.17;
+  font-weight: 800;
+  margin: 17px 0 12px;
+}
+p {
+  color: #63605b;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.primary {
+  background: #f4552a;
+  color: white;
+  padding: 13px 21px;
+  border-radius: 12px;
+  justify-content: center;
+  max-width: 100%;
+}
+.primary:hover {
+  background: #d53d14;
+  color: white;
+}
+.hero button {
+  margin-top: 25px;
+}
+h2 {
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+.content > h2,
+.content > .bar {
+  margin: 34px 0 16px;
+}
+.bar,
+header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.bar button:not(.primary) {
+  color: #636462;
+  font-size: 14px;
+}
+.card {
+  display: grid;
+  gap: 18px;
+  background: white;
+  border: 1px solid #e8e7e4;
+  border-radius: 19px;
+  padding: 25px;
+  box-shadow: 0 3px 6px #3d342003;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card + .card {
+  margin-top: 18px;
+}
+.action {
+  text-align: left;
+  display: block;
+  position: relative;
+}
+.action:hover {
+  box-shadow: 0 6px 20px #3320000c;
+  transform: translateY(-3px);
+}
+.action > svg {
+  position: absolute;
+  right: 24px;
+  top: 30px;
+  color: #9c9c99;
+}
+.action i {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #fff0e5;
+  color: #f4672f;
+  margin-bottom: 18px;
+}
+.a1 i {
+  background: #f1ecff;
+  color: #8653d2;
+}
+.a2 i {
+  background: #e2f6ee;
+  color: #229777;
+}
+strong,
+h3 {
+  font-weight: 700;
+  font-size: 19px;
+}
+small {
+  display: block;
+  color: var(--muted);
+  font-weight: 450;
+  font-size: 14px;
+  margin-top: 3px;
+}
+em {
+  font-style: normal;
+  color: var(--orange);
+  font-size: 18px;
+}
+.row {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  flex-wrap: wrap;
+}
+.row span {
+  flex: 1;
+  min-width: 0;
+}
+.row > svg:first-child {
+  color: var(--orange);
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+label {
+  font-weight: 600;
+  font-size: 15px;
+}
+input,
+textarea,
+select {
+  display: block;
+  background: white;
+  width: 100%;
+  border: 1px solid #dddcd9;
+  border-radius: 10px;
+  padding: 11px;
+  margin-top: 7px;
+  font-weight: 400;
+  outline-color: coral;
+}
+input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--orange);
+}
+textarea {
+  min-height: 100px;
+}
+.document {
+  min-height: 40vh;
+}
+.question {
+  padding: 20px;
+  border-radius: 15px;
+  background: #fff4ed;
+}
+.question textarea {
+  margin: 14px 0;
+}
+pre {
+  display: none;
+}
+summary {
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  aside {
+    position: static;
+    width: auto;
+    padding: 14px 4% 0;
+    border: 0;
+  }
+  .logo {
+    margin: 0;
+    font-size: 23px;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+    margin-top: 13px;
+  }
+  nav button,
+  nav button:last-child {
+    margin: 0;
+    white-space: nowrap;
+    font-size: 14px;
+    padding: 10px 12px;
+    width: auto;
+  }
+  .bottom {
+    display: none;
+  }
+  main {
+    margin: 0;
+  }
+  header {
+    position: absolute;
+    right: 0;
+    top: 15px;
+    height: auto;
+    border: none;
+  }
+  header b {
+    display: none;
+  }
+  .content {
+    margin-top: 18px;
+  }
+}
+@media (max-width: 650px) {
+  .hero {
+    padding: 26px 20px;
+    background-size:
+      40% auto,
+      cover;
+    background-position:
+      right 0 top 35px,
+      center;
+  }
+  h1 {
+    font-size: 27px;
+    margin-bottom: 24px;
+    max-width: 65%;
+  }
+  p {
+    font-size: 14px;
+  }
+  .action {
+    padding: 18px;
+  }
+  .action i {
+    float: left;
+    margin: 0 14px 0 0;
+  }
+  .action > svg {
+    right: 15px;
+  }
+  .card {
+    padding: 18px;
+  }
+  small {
+    font-size: 13px;
+  }
+}
+@media print {
+  aside,
+  header,
+  .content > .bar,
+  .card > *:not(pre) {
+    display: none;
+  }
+  main,
+  .content {
+    margin: 0;
+    width: 100%;
+  }
+  .card {
+    border: 0;
+    padding: 0;
+    display: block;
+  }
+  pre {
+    display: block;
+    white-space: pre-wrap;
+    font: 12pt/1.5 sans-serif;
+    overflow-wrap: anywhere;
+  }
+}
