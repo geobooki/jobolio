@@ -1,4 +1,5 @@
 "use client";
+import { RoleSelect, roleLabel } from "./RoleSelect";
 import { Versions, recordVersion } from "./versions";
 import { useState, useEffect } from "react";
 import {
@@ -300,7 +301,8 @@ export default function Workspace({ live }: { live: boolean }) {
                     )}
                   </p>
                   <button className="primary" onClick={() => go(5)}>
-                    {d.role || t("지원 방향 설정하기", "Set preferences")}
+                    {roleLabel(d.role, en) ||
+                      t("지원 방향 설정하기", "Set preferences")}
                     <ArrowRight />
                   </button>
                 </section>
@@ -847,7 +849,7 @@ export default function Workspace({ live }: { live: boolean }) {
                 >
                   <label>
                     {t("희망 직무", "Target role")}
-                    <input name="role" defaultValue={d.role} />
+                    <RoleSelect value={d.role} en={en} />
                   </label>
                   <label>
                     {t("선호 지원 지역", "Preferred market")}

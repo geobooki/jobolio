@@ -4,6 +4,9 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("지원 방향 설정하기");
+  await page
+    .getByRole("combobox", { name: "희망 직무" })
+    .selectOption("프론트엔드 개발자");
   await page.locator("[name=market]").selectOption("KR");
   await click("설정 저장");
   await page.getByText("경험 기록하기").click();
@@ -61,4 +64,26 @@ test("추가 버튼 없이 인터뷰 답변 저장", async ({ page }) => {
 });
 test("연습 모드는 외부 AI 호출 차단", async ({ request }) => {
   expect((await request.post("/api/ai", { data: {} })).status()).toBe(503);
+});
+test("직무 선택과 언어 전환 및 이전 입력 보존", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("지원 방향 설정하기").click();
+  const role = page.locator("select[name=role]");
+  await expect(role).toHaveValue("");
+  await page.getByText("설정 저장").click();
+  await expect(role).toBeVisible();
+  await role.selectOption("데이터 분석가");
+  await page.getByText("설정 저장").click();
+  await page.reload();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await page.getByText("Data Analyst").click();
+  await expect(role).toHaveValue("데이터 분석가");
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem("jobolio.v1")!);
+    d.role = "기존 직무";
+    localStorage.setItem("jobolio.v1", JSON.stringify(d));
+  });
+  await page.reload();
+  await page.getByText("기존 직무").click();
+  await expect(role).toHaveValue("기존 직무");
 });
