@@ -14,6 +14,9 @@ const doc = z.object({
   title: str,
   job: str,
   text: str,
+  versions: z
+    .array(z.object({ text: str, savedAt: z.number().nullable() }))
+    .optional(),
   market: str,
   kind: str,
   sources: z.array(item),

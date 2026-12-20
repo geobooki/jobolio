@@ -27,6 +27,18 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   await click("지원서 관리");
   await page.getByText("Jobolio", { exact: false }).last().click();
   await expect(page.getByLabel("Draft")).toHaveValue("최종본");
+  await page.getByLabel("Draft").fill("수정본");
+  await click("지원서 저장");
+  await page.locator("main .row").first().click();
+  await page.getByText("버전 기록 (2)").click();
+  await page.locator("summary").filter({ hasText: /^v1/ }).click();
+  await click("버전 불러오기 v1");
+  await expect(page.getByLabel("Draft")).toHaveValue("최종본");
+  await click("지원서 저장");
+  await page.reload();
+  await click("지원서 관리");
+  await page.locator("main .row").first().click();
+  await expect(page.getByText("버전 기록 (3)")).toBeVisible();
 });
 test("모바일 언어 변경", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });

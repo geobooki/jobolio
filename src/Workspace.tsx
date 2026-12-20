@@ -1,4 +1,5 @@
 "use client";
+import { Versions, recordVersion } from "./versions";
 import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
@@ -780,6 +781,11 @@ export default function Workspace({ live }: { live: boolean }) {
                     onChange={(e) => D({ ...doc, text: e.target.value })}
                   />
                   <pre>{doc.text}</pre>
+                  <Versions
+                    doc={doc}
+                    en={en}
+                    restore={(text) => D({ ...doc, text })}
+                  />
                   <small>
                     {doc.text.length} {t("자", "characters")}
                   </small>
@@ -800,7 +806,7 @@ export default function Workspace({ live }: { live: boolean }) {
                       onClick={() => {
                         save({
                           ...d,
-                          docs: [doc, ...d.docs.filter((v) => v.id !== doc.id)],
+                          docs: recordVersion(doc, d.docs),
                         });
                         go(4);
                       }}
