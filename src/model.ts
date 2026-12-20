@@ -78,30 +78,38 @@ export const tags = (s: string) => [
       .map((t) => [t.toLowerCase(), t]),
   ).values(),
 ];
+const industry = [
+  "로드맵,요구사항 분석,시장 조사,서비스 기획,Roadmap,Market Research,Agile,Scrum,Jira",
+  "회계,재무,급여,채용,결산,세무,인사 관리,Accounting,Recruiting,Payroll,Finance",
+  "재고 관리,물류,구매,발주,수출입,SCM,ERP,Inventory Management,Logistics,Procurement",
+  "품질 관리,생산 관리,공정 개선,설계,AutoCAD,CAD,Quality Control,Manufacturing",
+  "환자 간호,간호,임상 연구,교육 과정,수업 설계,상담,Patient Care,Nursing,Teaching,Research",
+  "영업,고객 관리,고객 지원,Salesforce,Customer Support,고객 서비스",
+  "브랜딩,영상 편집,콘텐츠 제작,Photoshop,Illustrator,광고 운영,Google Ads,GA4",
+  "머신러닝,통계 분석,Tableau,Power BI,PyTorch,TensorFlow,Machine Learning,Kubernetes,Spring Boot,Swift,Kotlin",
+];
 const dictionary =
   "React,TypeScript,JavaScript,Next.js,Vue,Node.js,Java,Python,SQL,AWS,Docker,Excel,Figma,Google Analytics,SEO,CRM,UX,UI,마케팅,기획,운영,데이터 분석,협업,디자인,고객 응대,리더십,Communication,Leadership,Sales,Marketing,Testing,Git";
-export function extract(text: string, items: Item[] = []) {
-  const words = tags([dictionary, ...items.map((x) => x.skills)].join(","));
-  return words.filter((w) =>
-    text
-      .toLowerCase()
-      .split(w.toLowerCase())
-      .some(
-        (part, i, arr) =>
-          i > 0 && !/[a-z0-9]$/i.test(arr[i - 1]) && !/^[a-z0-9]/i.test(part),
-      ),
+function contains(text: string, key: string) {
+  const normalize = (s: string) =>
+    s.toLowerCase().replace(/(?<=[가-힣])\s+(?=[가-힣])/gu, "");
+  const pieces = normalize(text).split(normalize(key));
+  return pieces.some(
+    (part, i) =>
+      i > 0 && !/[a-z0-9]$/i.test(pieces[i - 1]) && !/^[a-z0-9]/i.test(part),
   );
+}
+export function extract(text: string, items: Item[] = []) {
+  return tags(
+    [dictionary, ...industry, ...items.map((x) => x.skills)].join(","),
+  ).filter((key) => contains(text, key));
 }
 export function rank(keys: string[], items: Item[]) {
   return items
-    .map((x) => ({
-      x,
-      hits: keys.filter((k) =>
-        extract([x.title, x.position, x.skills, facts(x)].join(" "), [
-          { ...x, skills: k },
-        ]).some((t) => t.toLowerCase() === k.toLowerCase()),
-      ),
-    }))
+    .map((x) => {
+      const evidence = [x.title, x.position, x.skills, facts(x)].join(" · ");
+      return { x, hits: keys.filter((k) => contains(evidence, k)) };
+    })
     .sort((a, b) => b.hits.length - a.hits.length);
 }
 export const questions = [
