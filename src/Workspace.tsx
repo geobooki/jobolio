@@ -4,7 +4,7 @@ import { Tracker, Schedule, countdown } from "./Tracker";
 import { ReviewDraft } from "./ReviewDraft";
 import { JobReview } from "./JobReview";
 import { ResumeImport } from "./ResumeImport";
-import { UserRound } from "lucide-react";
+import { Glyph } from "./Glyph";
 import { Profile, profileBlock } from "./Profile";
 import { ExperienceDetails } from "./ExperienceDetails";
 import { experienceSummary } from "./model";
@@ -19,19 +19,11 @@ import { roleLabel } from "./RoleSelect";
 import { Versions, recordVersion } from "./versions";
 import { useState, useEffect } from "react";
 import {
-  LayoutDashboard,
-  FolderOpen,
-  MessagesSquare,
-  BriefcaseBusiness,
-  Files,
-  Settings2,
   ArrowRight,
   Plus,
   Globe2,
-  Layers,
   ChevronRight,
   FileText,
-  Sparkles,
   Check,
   Trash2,
 } from "lucide-react";
@@ -49,15 +41,6 @@ import {
   questions,
 } from "./model";
 import { cloud, backup, generate } from "./cloud";
-const icons = [
-  LayoutDashboard,
-  FolderOpen,
-  MessagesSquare,
-  BriefcaseBusiness,
-  Files,
-  Settings2,
-  UserRound,
-];
 const id = () => crypto.randomUUID();
 const fresh = (): Item => ({
   id: id(),
@@ -276,21 +259,18 @@ export default function Workspace({ live }: { live: boolean }) {
     <div className="shell">
       <aside>
         <button className="logo" onClick={() => go(0)}>
-          <i>
-            <Layers />
-          </i>
+          <i aria-hidden />
           Jobolio
         </button>
         <nav>
           {nav.map((v, i) => {
-            const Icon = icons[i];
             return (
               <button
                 key={i}
                 className={p === i ? "active" : ""}
                 onClick={() => go(i)}
               >
-                <Icon />
+                <Glyph index={i} />
                 {v}
               </button>
             );
@@ -329,7 +309,7 @@ export default function Workspace({ live }: { live: boolean }) {
               <>
                 <section className="hero">
                   <div className="eyebrow">
-                    <Sparkles /> JOBOLIO WORKSPACE
+                    <Glyph index={7} /> JOBOLIO WORKSPACE
                   </div>
                   <h1>
                     {t("내 경험으로 만드는", "Your experience,")}
@@ -350,49 +330,45 @@ export default function Workspace({ live }: { live: boolean }) {
                 </section>
                 <h2>{t("빠른 시작", "Quick start")}</h2>
                 <div className="grid gap-4 md:grid-cols-3">
-                  {[FolderOpen, MessagesSquare, BriefcaseBusiness].map(
-                    (Icon, i) => (
-                      <button
-                        className={"card action a" + i}
-                        key={i}
-                        onClick={() =>
-                          i === 2 ? go(3) : start(fresh(), i + 1)
+                  {[1, 2, 3].map((glyph, i) => (
+                    <button
+                      className={"card action a" + i}
+                      key={i}
+                      onClick={() => (i === 2 ? go(3) : start(fresh(), i + 1))}
+                    >
+                      <i>
+                        <Glyph index={glyph} />
+                      </i>
+                      <ArrowRight />
+                      <strong>
+                        {
+                          [
+                            t("경험 기록하기", "Add experience"),
+                            nav[2],
+                            nav[3],
+                          ][i]
                         }
-                      >
-                        <i>
-                          <Icon />
-                        </i>
-                        <ArrowRight />
-                        <strong>
-                          {
-                            [
-                              t("경험 기록하기", "Add experience"),
-                              nav[2],
-                              nav[3],
-                            ][i]
-                          }
-                        </strong>
-                        <small>
-                          {
-                            [
-                              t(
-                                "프로젝트와 스킬을 한곳에",
-                                "Organize projects and skills",
-                              ),
-                              t(
-                                "질문에 답하며 경험 구체화",
-                                "Uncover details with questions",
-                              ),
-                              t(
-                                "채용 요건과 내 경험 비교",
-                                "Find evidence for job requirements",
-                              ),
-                            ][i]
-                          }
-                        </small>
-                      </button>
-                    ),
-                  )}
+                      </strong>
+                      <small>
+                        {
+                          [
+                            t(
+                              "프로젝트와 스킬을 한곳에",
+                              "Organize projects and skills",
+                            ),
+                            t(
+                              "질문에 답하며 경험 구체화",
+                              "Uncover details with questions",
+                            ),
+                            t(
+                              "채용 요건과 내 경험 비교",
+                              "Find evidence for job requirements",
+                            ),
+                          ][i]
+                        }
+                      </small>
+                    </button>
+                  ))}
                 </div>
                 <div className="bar">
                   <h2>
@@ -455,7 +431,7 @@ export default function Workspace({ live }: { live: boolean }) {
                       key={x.id}
                       onClick={() => start(x, p)}
                     >
-                      <FolderOpen />
+                      <Glyph index={1} />
                       <span>
                         {x.title}
                         <small>
@@ -526,7 +502,7 @@ export default function Workspace({ live }: { live: boolean }) {
                     })
                   }
                 >
-                  <Sparkles />
+                  <Glyph index={7} />
                   {t("스킬 추출", "Extract skills")}
                 </button>
                 {edit.answers.map((a, i) => (
@@ -548,7 +524,7 @@ export default function Workspace({ live }: { live: boolean }) {
                 ))}
                 {p === 1 ? (
                   <button type="button" onClick={() => start(edit, 2)}>
-                    <MessagesSquare />
+                    <Glyph index={2} />
                     {t("AI 인터뷰 시작", "Start AI interview")}
                   </button>
                 ) : (
@@ -858,7 +834,7 @@ export default function Workspace({ live }: { live: boolean }) {
                     })
                   }
                 >
-                  <Sparkles />
+                  <Glyph index={7} />
                   {t("지원서 초안 만들기", "Create draft")}
                 </button>
               </section>

@@ -63,6 +63,9 @@ aside {
   display: flex;
   flex-direction: column;
 }
+.logo i {
+  background: url(/icon.svg) center/contain no-repeat;
+}
 .logo {
   font: bold 28px Arial;
   letter-spacing: -1.6px;
@@ -137,7 +140,7 @@ header {
 }
 .hero {
   background:
-    url(/folder.svg) no-repeat right 5% center/40% 96%,
+    url(/career-j.svg) no-repeat right 5% center/40% 96%,
     linear-gradient(110deg, var(--mint), var(--sky));
   padding: 38px 5%;
   border-radius: 25px;
