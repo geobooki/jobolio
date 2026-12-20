@@ -1,15 +1,22 @@
 @import "tailwindcss";
 :root {
-  --orange: #e84b21;
-  --line: #ebeae7;
-  --muted: #747574;
+  --accent: #096b61;
+  --primary: #10776c;
+  --primary-hover: #085f58;
+  --mint: #d9f5e9;
+  --sky: #dceeff;
+  --blue: #265f99;
+  --ink: #173448;
+  --canvas: #f5f9fb;
+  --line: #dce7eb;
+  --muted: #536b7b;
 }
 body {
   font:
     16px/1.55 "Pretendard Variable",
     sans-serif;
-  color: #272624;
-  background: #fafaf9;
+  color: var(--ink);
+  background: var(--canvas);
   letter-spacing: -0.025em;
 }
 button,
@@ -28,8 +35,13 @@ button {
   transition: 0.18s;
   overflow-wrap: anywhere;
 }
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
 button:hover {
-  color: var(--orange);
+  color: var(--accent);
 }
 button:disabled {
   opacity: 0.5;
@@ -59,7 +71,7 @@ aside {
 i {
   display: grid;
   place-items: center;
-  background: #ff6035;
+  background: var(--primary);
   color: white;
   border-radius: 11px;
   width: 36px;
@@ -70,7 +82,7 @@ i svg {
   height: 24px;
 }
 nav button {
-  color: #60605e;
+  color: #466071;
   padding: 13px 17px;
   gap: 14px;
   margin-bottom: 6px;
@@ -80,8 +92,8 @@ nav button {
 }
 nav button:hover,
 .active {
-  background: #fff1e9;
-  color: var(--orange);
+  background: var(--mint);
+  color: var(--accent);
 }
 nav button:last-child {
   margin-top: 34px;
@@ -113,14 +125,14 @@ header button {
 .hero {
   background:
     url(/folder.svg) no-repeat right 5% center/40% 96%,
-    linear-gradient(110deg, #fff1df, #ffe1d0);
+    linear-gradient(110deg, var(--mint), var(--sky));
   padding: 38px 5%;
   border-radius: 25px;
 }
 .eyebrow {
   font: bold 12px Arial;
   letter-spacing: 1.6px;
-  color: #ce4920;
+  color: var(--accent);
 }
 h1 {
   font-size: clamp(34px, 3vw, 47px);
@@ -130,12 +142,12 @@ h1 {
   margin: 17px 0 12px;
 }
 p {
-  color: #63605b;
+  color: #415b6b;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .primary {
-  background: #f4552a;
+  background: var(--primary);
   color: white;
   padding: 13px 21px;
   border-radius: 12px;
@@ -143,7 +155,7 @@ p {
   max-width: 100%;
 }
 .primary:hover {
-  background: #d53d14;
+  background: var(--primary-hover);
   color: white;
 }
 .hero button {
@@ -164,21 +176,21 @@ header {
   flex-wrap: wrap;
 }
 .bar button:not(.primary) {
-  color: #636462;
+  color: #466071;
   font-size: 14px;
 }
 .card {
   display: grid;
   gap: 18px;
   background: white;
-  border: 1px solid #e8e7e4;
+  border: 1px solid var(--line);
   border-radius: 19px;
   padding: 25px;
-  box-shadow: 0 3px 6px #3d342003;
+  box-shadow: 0 3px 6px #12416105;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.card + .card {
+.content > .card + .card {
   margin-top: 18px;
 }
 .action {
@@ -187,30 +199,30 @@ header {
   position: relative;
 }
 .action:hover {
-  box-shadow: 0 6px 20px #3320000c;
+  box-shadow: 0 6px 20px #12416110;
   transform: translateY(-3px);
 }
 .action > svg {
   position: absolute;
   right: 24px;
   top: 30px;
-  color: #9c9c99;
+  color: #698697;
 }
 .action i {
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: #fff0e5;
-  color: #f4672f;
+  background: var(--mint);
+  color: var(--accent);
   margin-bottom: 18px;
 }
 .a1 i {
-  background: #f1ecff;
-  color: #8653d2;
+  background: var(--sky);
+  color: var(--blue);
 }
 .a2 i {
-  background: #e2f6ee;
-  color: #229777;
+  background: #def5f7;
+  color: #107080;
 }
 strong,
 h3 {
@@ -226,7 +238,7 @@ small {
 }
 em {
   font-style: normal;
-  color: var(--orange);
+  color: var(--accent);
   font-size: 18px;
 }
 .row {
@@ -240,7 +252,7 @@ em {
   min-width: 0;
 }
 .row > svg:first-child {
-  color: var(--orange);
+  color: var(--accent);
 }
 .row + .row {
   border-top: 1px solid var(--line);
@@ -256,17 +268,17 @@ select {
   display: block;
   background: white;
   width: 100%;
-  border: 1px solid #dddcd9;
+  border: 1px solid #bfd2dc;
   border-radius: 10px;
   padding: 11px;
   margin-top: 7px;
   font-weight: 400;
-  outline-color: coral;
+  outline-color: var(--blue);
 }
 input[type="checkbox"] {
   width: 19px;
   height: 19px;
-  accent-color: var(--orange);
+  accent-color: var(--accent);
 }
 textarea {
   min-height: 100px;
@@ -277,7 +289,7 @@ textarea {
 .question {
   padding: 20px;
   border-radius: 15px;
-  background: #fff4ed;
+  background: #effaf6;
 }
 .question textarea {
   margin: 14px 0;
@@ -392,7 +404,7 @@ summary {
   }
 }
 .review {
-  background: #f8f8f6;
+  background: #f0f7fc;
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 18px;
