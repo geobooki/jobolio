@@ -11,6 +11,15 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   await click("설정 저장");
   await page.getByText("경험 기록하기").click();
   await page.getByLabel("경험 제목").fill("프론트엔드");
+  await page.getByLabel("회사 · 학교 · 단체명").fill("테스트랩");
+  await page.getByLabel("직책 · 담당 업무").fill("웹 개발");
+  await page.getByLabel("시작월").fill("2024-05");
+  await page.getByLabel("종료월").fill("2024-04");
+  await click("저장");
+  await expect(
+    page.getByRole("alert").filter({ hasText: "종료월" }),
+  ).toBeVisible();
+  await page.getByLabel("종료월").fill("2025-06");
   await page.getByLabel("경험 설명").fill("React로 앱 제작");
   await click("스킬 추출");
   await click("AI 인터뷰 시작");
@@ -24,6 +33,9 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   await expect(page.getByText(/AWS ·/)).toBeVisible();
   await click("지원서 초안 만들기");
   await expect(page.getByLabel("Draft")).toHaveValue(/검색 개선/);
+  await expect(page.getByLabel("Draft")).toHaveValue(
+    /테스트랩 · 웹 개발 · 2024-05 – 2025-06/,
+  );
   await page.getByLabel("Draft").fill("최종본");
   await click("지원서 저장");
   await page.reload();
@@ -86,4 +98,20 @@ test("직무 선택과 언어 전환 및 이전 입력 보존", async ({ page })
   await page.reload();
   await page.getByText("기존 직무").click();
   await expect(role).toHaveValue("기존 직무");
+});
+test("진행 중인 경험 저장 및 수정", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("경험 기록하기").click();
+  await page.getByLabel("경험 제목").fill("프로젝트 A");
+  await page.getByLabel("시작월").fill("2025-01");
+  await page.getByLabel("현재 진행 중").check();
+  await expect(page.getByLabel("종료월")).toBeDisabled();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  await page.reload();
+  await page.getByText("2025-01 – 현재").click();
+  await expect(page.getByLabel("현재 진행 중")).toBeChecked();
+  await page.getByLabel("현재 진행 중").uncheck();
+  await page.getByLabel("종료월").fill("2025-01");
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  await expect(page.getByText("2025-01 – 2025-01")).toBeVisible();
 });

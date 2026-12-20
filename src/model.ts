@@ -3,6 +3,11 @@ const str = z.string();
 const item = z.object({
   id: str,
   title: str.min(1),
+  organization: str.optional(),
+  position: str.optional(),
+  start: str.optional(),
+  end: str.optional(),
+  ongoing: z.boolean().optional(),
   skills: str,
   notes: str,
   answers: z.array(str),
@@ -51,6 +56,11 @@ export const sample: Item = {
     "주간 요청이 약 20건에서 3건으로 줄었습니다.",
   ],
 };
+export function experienceSummary(x: Item, en: boolean) {
+  const until = x.ongoing ? (en ? "Present" : "현재") : x.end;
+  const period = [x.start, until].filter(Boolean).join(" – ");
+  return [x.organization, x.position, period].filter(Boolean).join(" · ");
+}
 export const facts = (x: Item) =>
   [x.notes, ...x.answers].filter(Boolean).join(" ");
 export const tags = (s: string) => [
@@ -81,7 +91,7 @@ export function rank(keys: string[], items: Item[]) {
     .map((x) => ({
       x,
       hits: keys.filter((k) =>
-        extract([x.title, x.skills, facts(x)].join(" "), [
+        extract([x.title, x.position, x.skills, facts(x)].join(" "), [
           { ...x, skills: k },
         ]).some((t) => t.toLowerCase() === k.toLowerCase()),
       ),

@@ -1,4 +1,6 @@
 "use client";
+import { ExperienceDetails } from "./ExperienceDetails";
+import { experienceSummary } from "./model";
 import { RoleSelect, roleLabel } from "./RoleSelect";
 import { Versions, recordVersion } from "./versions";
 import { useState, useEffect } from "react";
@@ -228,7 +230,9 @@ export default function Workspace({ live }: { live: boolean }) {
         <FileText />
         <span>
           {x.title}
-          <small>{x.skills}</small>
+          <small>
+            {[experienceSummary(x, en), x.skills].filter(Boolean).join(" · ")}
+          </small>
         </span>
         <ChevronRight />
       </button>
@@ -404,7 +408,11 @@ export default function Workspace({ live }: { live: boolean }) {
                     <FolderOpen />
                     <span>
                       {x.title}
-                      <small>{x.skills}</small>
+                      <small>
+                        {[experienceSummary(x, en), x.skills]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </small>
                     </span>
                     <ChevronRight />
                   </button>
@@ -424,7 +432,11 @@ export default function Workspace({ live }: { live: boolean }) {
                 className="card"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (!edit.title.trim()) return;
+                  if (
+                    !edit.title.trim() ||
+                    (edit.start && edit.end && edit.start > edit.end)
+                  )
+                    return;
                   if (focus && !answer.trim() && !edit.notes.trim()) return;
                   keep(answer.trim() ? answered(edit, answer.trim()) : edit);
                   if (focus) {
@@ -440,6 +452,7 @@ export default function Workspace({ live }: { live: boolean }) {
                   false,
                   true,
                 )}
+                <ExperienceDetails item={edit} en={en} change={E} />
                 {field(
                   t("경험 설명", "Description"),
                   edit.notes,
@@ -531,13 +544,25 @@ export default function Workspace({ live }: { live: boolean }) {
                             <button
                               type="button"
                               key={String(skip)}
-                              onClick={() => {
+                              onClick={(event) => {
+                                if (
+                                  focus &&
+                                  !skip &&
+                                  !event.currentTarget.form?.reportValidity()
+                                )
+                                  return;
                                 const a = skip ? "" : answer.trim();
                                 if (!skip && !a) return;
                                 const next = answered(edit, a);
                                 if (focus) {
                                   if (!skip) {
-                                    if (!edit.title.trim()) return;
+                                    if (
+                                      !edit.title.trim() ||
+                                      (edit.start &&
+                                        edit.end &&
+                                        edit.start > edit.end)
+                                    )
+                                      return;
                                     keep(next);
                                     P([...picked, edit.id]);
                                   }
@@ -630,6 +655,7 @@ export default function Workspace({ live }: { live: boolean }) {
                     />
                     <span>
                       {x.title}
+                      <small>{experienceSummary(x, en)}</small>
                       <small>{hits.join(" · ") || "—"}</small>
                     </span>
                   </label>
@@ -713,7 +739,9 @@ export default function Workspace({ live }: { live: boolean }) {
                                 (bullet ? "• " : "") +
                                 x.title +
                                 "\n" +
-                                facts(x) +
+                                [experienceSummary(x, lang === "en"), facts(x)]
+                                  .filter(Boolean)
+                                  .join("\n") +
                                 (bullet ? "\n" + x.skills : ""),
                             ),
                             bullet
@@ -798,7 +826,10 @@ export default function Workspace({ live }: { live: boolean }) {
                     <p>{doc.job}</p>
                     {doc.sources.map((x) => (
                       <p key={x.id}>
-                        {x.title} · {facts(x)} · {x.skills}
+                        {[x.title, experienceSummary(x, en), facts(x)]
+                          .filter(Boolean)
+                          .join(" · ")}{" "}
+                        · {x.skills}
                       </p>
                     ))}
                   </details>
