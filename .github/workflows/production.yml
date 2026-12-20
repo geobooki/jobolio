@@ -36,3 +36,13 @@ jobs:
             sleep 5
           done
           exit 1
+      - name: Verify feature routes and tab icons
+        run: |
+          for path in experiences interviews jobs applications settings profile; do
+            curl -fsS --max-time 15 --retry 2 -o section "https://jobolio.vercel.app/$path"
+            grep -q "aria-current=\"page\"[^>]*href=\"/$path\"" section
+          done
+          for path in favicon.ico icon.svg; do
+            curl -fsS --max-time 15 --retry 2 -o icon "https://jobolio.vercel.app/$path"
+            test -s icon
+          done
