@@ -28,7 +28,7 @@ jobs:
         run: |
           for attempt in {1..3}; do
             code=$(curl -sS --max-time 15 -D headers -o home -w '%{http_code}' https://jobolio.vercel.app/) || code=000
-            echo "Homepage HTTP $code"
+            echo "::notice::Homepage HTTP $code"
             grep -Ei '^(x-vercel-error|x-matched-path|content-type):' headers || true
             if [[ "$code" == 200 ]] && grep -q 'JOBOLIO WORKSPACE' home; then
               exit 0
