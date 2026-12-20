@@ -577,6 +577,239 @@ export default function Workspace({ live }: { live: boolean }) {
                 </div>
               </form>
             )}
+            {p === 3 && (
+              <section className="card">
+                {field(t("회사 · 직무", "Company · role"), title, T)}
+                {field(
+                  t("채용공고 붙여넣기", "Paste job description"),
+                  job,
+                  (s) => {
+                    J(s);
+                    analyze(s);
+                  },
+                  true,
+                )}
+                {field(
+                  t(
+                    "추출한 키워드 · 쉼표로 수정 가능",
+                    "Keywords · edit with commas",
+                  ),
+                  keys,
+                  K,
+                )}
+                <h3>{t("경험 선택", "Select experiences")}</h3>
+                {matches.map(({ x, hits }) => (
+                  <label key={x.id} className="row">
+                    <input
+                      type="checkbox"
+                      checked={picked.includes(x.id)}
+                      onChange={(e) =>
+                        P(
+                          e.target.checked
+                            ? [...picked, x.id]
+                            : picked.filter((a) => a !== x.id),
+                        )
+                      }
+                    />
+                    <span>
+                      {x.title}
+                      <small>{hits.join(" · ") || "—"}</small>
+                    </span>
+                  </label>
+                ))}
+                {!matches.length && add}
+                {tags(keys)
+                  .filter((k) => !matches.some((m) => m.hits.includes(k)))
+                  .map((k) => (
+                    <button
+                      key={k}
+                      onClick={() => start({ ...fresh(), title: k }, 2, k)}
+                    >
+                      <Plus />
+                      {k} · {t("관련 경험 인터뷰", "Explore missing evidence")}
+                    </button>
+                  ))}
+                <div className="grid gap-4 md:grid-cols-3">
+                  {select(
+                    t("지원 지역", "Market"),
+                    market,
+                    ["KR", "US", "Global"],
+                    (s) => {
+                      M(s);
+                      H(s === "KR" ? "자기소개서" : "Resume");
+                      L(s === "KR" ? "ko" : "en");
+                    },
+                  )}
+                  {select(
+                    t("문서 유형", "Format"),
+                    kind,
+                    ["자기소개서", "경력기술서", "Resume", "Cover Letter"],
+                    H,
+                  )}
+                  {select(
+                    t("작성 언어", "Document language"),
+                    lang,
+                    ["ko", "en"],
+                    L,
+                    languages,
+                  )}
+                </div>
+                <p>
+                  {live
+                    ? t(
+                        "공고와 선택한 경험을 OpenAI로 전송합니다. 생성 후 사실을 확인하세요.",
+                        "Sends the job and selected experiences to OpenAI. Review all claims.",
+                      )
+                    : t(
+                        "연습 모드에서는 원문을 그대로 배치해요. 번역은 제공하지 않아요.",
+                        "Practice mode preserves source text without translation.",
+                      )}
+                </p>
+                <button
+                  className="primary"
+                  disabled={!title.trim() || !job.trim() || !selected.length}
+                  onClick={() =>
+                    run(async () => {
+                      const bullet = kind === "Resume" || kind === "경력기술서";
+                      const text = live
+                        ? await generate("write", {
+                            job,
+                            title,
+                            kind,
+                            market,
+                            language: lang,
+                            experiences: selected,
+                          })
+                        : [
+                            title,
+                            bullet
+                              ? lang === "ko"
+                                ? "관련 경험"
+                                : "Relevant experience"
+                              : lang === "ko"
+                                ? "안녕하세요. " + title + "에 지원합니다."
+                                : "Dear Hiring Team,\nI am applying for " +
+                                  title +
+                                  ".",
+                            ...selected.map(
+                              (x) =>
+                                (bullet ? "• " : "") +
+                                x.title +
+                                "\n" +
+                                facts(x) +
+                                (bullet ? "\n" + x.skills : ""),
+                            ),
+                            bullet
+                              ? ""
+                              : lang === "ko"
+                                ? "감사합니다."
+                                : "Thank you for your consideration.",
+                          ]
+                            .join("\n\n")
+                            .trim();
+                      go(4);
+                      D({
+                        id: id(),
+                        text,
+                        title,
+                        kind,
+                        market,
+                        sources: selected,
+                        job,
+                        stage: 0,
+                      });
+                    })
+                  }
+                >
+                  <Sparkles />
+                  {t("지원서 초안 만들기", "Create draft")}
+                </button>
+              </section>
+            )}
+            {p === 4 &&
+              (!doc ? (
+                <section className="card">
+                  {!d.docs.length && (
+                    <button onClick={() => go(3)}>
+                      {nav[3]}
+                      <ArrowRight />
+                    </button>
+                  )}
+                  {d.docs.map((x) => (
+                    <button key={x.id} className="row" onClick={() => D(x)}>
+                      <FileText />
+                      <span>
+                        {x.title}
+                        <small>
+                          {x.market} · {x.kind}
+                        </small>
+                      </span>
+                      {stages[x.stage]}
+                    </button>
+                  ))}
+                </section>
+              ) : (
+                <section className="card">
+                  <h3>
+                    {doc.title} · {doc.kind}
+                  </h3>
+                  {select(
+                    t("지원 상태", "Stage"),
+                    stages[doc.stage],
+                    stages,
+                    (s) => D({ ...doc, stage: stages.indexOf(s) }),
+                  )}
+                  <textarea
+                    className="document"
+                    aria-label="Draft"
+                    value={doc.text}
+                    onChange={(e) => D({ ...doc, text: e.target.value })}
+                  />
+                  <pre>{doc.text}</pre>
+                  <small>
+                    {doc.text.length} {t("자", "characters")}
+                  </small>
+                  <details>
+                    <summary>
+                      {t("원본 공고 및 경험 확인", "Review job and sources")}
+                    </summary>
+                    <p>{doc.job}</p>
+                    {doc.sources.map((x) => (
+                      <p key={x.id}>
+                        {x.title} · {facts(x)} · {x.skills}
+                      </p>
+                    ))}
+                  </details>
+                  <div className="bar">
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        save({
+                          ...d,
+                          docs: [doc, ...d.docs.filter((v) => v.id !== doc.id)],
+                        });
+                        go(4);
+                      }}
+                    >
+                      {t("지원서 저장", "Save application")}
+                    </button>
+                    <button onClick={() => window.print()}>PDF</button>
+                    <button
+                      onClick={() => {
+                        if (confirm(t("삭제할까요?", "Delete?"))) {
+                          save({
+                            ...d,
+                            docs: d.docs.filter((v) => v.id !== doc.id),
+                          });
+                          go(4);
+                        }
+                      }}
+                    >
+                      <Trash2 />
+                    </button>
+                  </div>
+                </section>
+              ))}
             {p === 5 && (
               <>
                 <form
