@@ -1,5 +1,6 @@
+import { useState } from "react";
 type Label = [ko: string, en: string];
-const groups: [Label, Label[]][] = [
+export const groups: [Label, Label[]][] = [
   [
     ["개발 · IT", "Engineering & IT"],
     [
@@ -126,27 +127,67 @@ const roles = groups.flatMap(([, items]) => items);
 export function roleLabel(value: string, en: boolean) {
   return roles.find(([ko]) => ko === value)?.[en ? 1 : 0] ?? value;
 }
-export function RoleSelect({ value, en }: { value: string; en: boolean }) {
-  const lang = en ? 1 : 0;
+export function groupOf(value: string, en = false) {
   return (
-    <select name="role" required defaultValue={value}>
-      <option value="" disabled>
-        {en ? "Select a role" : "직무를 선택해 주세요"}
-      </option>
-      {value && !roles.some(([ko]) => ko === value) && (
-        <option value={value}>
-          {en ? "Previously saved" : "기존 입력"} · {value}
-        </option>
-      )}
-      {groups.map(([group, items]) => (
-        <optgroup key={group[0]} label={group[lang]}>
-          {items.map((role) => (
-            <option key={role[0]} value={role[0]}>
-              {role[lang]}
+    groups.find(([, items]) => items.some(([ko]) => ko === value))?.[0][+en] ??
+    ""
+  );
+}
+export function RoleSelect({ value, en }: { value: string; en: boolean }) {
+  const [group, setGroup] = useState(groupOf(value));
+  const [role, setRole] = useState(value);
+  return (
+    <>
+      <label>
+        {en ? "Job family" : "희망 직군"}
+        <select
+          name="family"
+          value={group}
+          onChange={(e) => {
+            setGroup(e.target.value);
+            setRole("");
+          }}
+        >
+          <option value="">{en ? "All families" : "전체 직군"}</option>
+          {groups.map(([g]) => (
+            <option key={g[0]} value={g[0]}>
+              {g[+en]}
             </option>
           ))}
-        </optgroup>
-      ))}
-    </select>
+        </select>
+      </label>
+      <label>
+        {en ? "Target role" : "희망 직무"}
+        <select
+          name="role"
+          required
+          value={role}
+          onChange={(e) => {
+            setRole(e.target.value);
+            setGroup(groupOf(e.target.value));
+          }}
+        >
+          <option value="" disabled>
+            {en ? "Select a role" : "직무를 선택해 주세요"}
+          </option>
+          {!group && value && !groupOf(value) && (
+            <option value={value}>
+              {en ? "Previously saved" : "기존 입력"} · {value}
+            </option>
+          )}
+          {groups
+            .filter(([g]) => !group || group === g[0])
+            .map(([g, items]) => (
+              <optgroup key={g[0]} label={g[+en]}>
+                {items.map((r) => (
+                  <option key={r[0]} value={r[0]}>
+                    {r[+en]}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+        </select>
+      </label>
+    </>
   );
 }

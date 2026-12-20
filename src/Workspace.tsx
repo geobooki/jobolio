@@ -1,7 +1,14 @@
 "use client";
 import { ExperienceDetails } from "./ExperienceDetails";
 import { experienceSummary } from "./model";
-import { RoleSelect, roleLabel } from "./RoleSelect";
+import {
+  Preferences,
+  Location,
+  defaultMarket,
+  locations,
+  targetLabel,
+} from "./Preferences";
+import { roleLabel } from "./RoleSelect";
 import { Versions, recordVersion } from "./versions";
 import { useState, useEffect } from "react";
 import {
@@ -95,9 +102,12 @@ export default function Workspace({ live }: { live: boolean }) {
     localStorage.setItem(key, JSON.stringify(v));
     set(v);
   }
+  const [region, setRegion] = useState("");
+  const target = { role: d.role, level: d.level, region };
   function defaults(v: Data) {
-    M(v.market === "KR" ? "KR" : v.market === "Global" ? "Global" : "US");
-    H(v.market === "KR" ? "자기소개서" : "Resume");
+    setRegion(v.region || "");
+    M(defaultMarket(v));
+    H(defaultMarket(v) === "KR" ? "자기소개서" : "Resume");
     L(v.language);
   }
   useEffect(() => {
@@ -161,7 +171,15 @@ export default function Workspace({ live }: { live: boolean }) {
       ? (intl
           ? "What did you do with "
           : "이 역량을 활용한 구체적인 사례가 있나요? ") + focus
-      : questions[+intl][index]);
+      : index === 0 && d.level === "entry"
+        ? intl
+          ? "What problem did you tackle in a project, class or internship?"
+          : "프로젝트, 수업, 인턴 등에서 어떤 문제를 해결했나요?"
+        : index === 0 && d.level === "experienced"
+          ? intl
+            ? "What business problem were you responsible for and what was the goal?"
+            : "담당 업무에서 책임진 문제와 성과 목표는 무엇이었나요?"
+          : questions[+intl][index]);
   function answered(x: Item, a: string): Item {
     return {
       ...x,
@@ -520,6 +538,7 @@ export default function Workspace({ live }: { live: boolean }) {
                           run(async () =>
                             Q(
                               await generate("ask", {
+                                preferencesOnly: targetLabel(d, intl),
                                 edit,
                                 focus,
                                 language: d.interview,
@@ -621,6 +640,7 @@ export default function Workspace({ live }: { live: boolean }) {
             )}
             {p === 3 && (
               <section className="card">
+                {d.role && <p>{targetLabel(target, en)}</p>}
                 {field(t("회사 · 직무", "Company · role"), title, T)}
                 {field(
                   t("채용공고 붙여넣기", "Paste job description"),
@@ -680,7 +700,7 @@ export default function Workspace({ live }: { live: boolean }) {
                     (s) => {
                       M(s);
                       H(s === "KR" ? "자기소개서" : "Resume");
-                      L(s === "KR" ? "ko" : "en");
+                      if (!locations(s).includes(region)) setRegion("");
                     },
                   )}
                   {select(
@@ -697,6 +717,12 @@ export default function Workspace({ live }: { live: boolean }) {
                     languages,
                   )}
                 </div>
+                <Location
+                  market={market}
+                  value={region}
+                  change={setRegion}
+                  en={en}
+                />
                 <p>
                   {live
                     ? t(
@@ -716,6 +742,7 @@ export default function Workspace({ live }: { live: boolean }) {
                       const bullet = kind === "Resume" || kind === "경력기술서";
                       const text = live
                         ? await generate("write", {
+                            preferencesOnly: targetLabel(target, lang === "en"),
                             job,
                             title,
                             kind,
@@ -725,6 +752,12 @@ export default function Workspace({ live }: { live: boolean }) {
                           })
                         : [
                             title,
+                            d.level
+                              ? targetLabel(
+                                  { ...target, region: "" },
+                                  lang === "en",
+                                )
+                              : "",
                             bullet
                               ? lang === "ko"
                                 ? "관련 경험"
@@ -750,6 +783,7 @@ export default function Workspace({ live }: { live: boolean }) {
                                 ? "감사합니다."
                                 : "Thank you for your consideration.",
                           ]
+                            .filter(Boolean)
                             .join("\n\n")
                             .trim();
                       go(4);
@@ -760,6 +794,7 @@ export default function Workspace({ live }: { live: boolean }) {
                         kind,
                         market,
                         sources: selected,
+                        target,
                         job,
                         stage: 0,
                       });
@@ -787,6 +822,9 @@ export default function Workspace({ live }: { live: boolean }) {
                         {x.title}
                         <small>
                           {x.market} · {x.kind}
+                          {x.target && (
+                            <small>{targetLabel(x.target, en)}</small>
+                          )}
                         </small>
                       </span>
                       {stages[x.stage]}
@@ -798,6 +836,7 @@ export default function Workspace({ live }: { live: boolean }) {
                   <h3>
                     {doc.title} · {doc.kind}
                   </h3>
+                  {doc.target && <p>{targetLabel(doc.target, en)}</p>}
                   {select(
                     t("지원 상태", "Stage"),
                     stages[doc.stage],
@@ -878,27 +917,7 @@ export default function Workspace({ live }: { live: boolean }) {
                     go(0);
                   }}
                 >
-                  <label>
-                    {t("희망 직무", "Target role")}
-                    <RoleSelect value={d.role} en={en} />
-                  </label>
-                  <label>
-                    {t("선호 지원 지역", "Preferred market")}
-                    <select name="market" defaultValue={d.market}>
-                      {["KR", "US", "Global", "Both"].map((m, i) => (
-                        <option key={m} value={m}>
-                          {en
-                            ? ["Korea", "United States", "Global", "Both"][i]
-                            : [
-                                "국내",
-                                "해외 · 미국",
-                                "해외 · 글로벌",
-                                "국내외 모두",
-                              ][i]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <Preferences d={d} en={en} />
                   {["interview", "language"].map((k, i) => (
                     <label key={k}>
                       {i

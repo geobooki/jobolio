@@ -8,6 +8,7 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
     .getByRole("combobox", { name: "희망 직무" })
     .selectOption("프론트엔드 개발자");
   await page.locator("[name=market]").selectOption("KR");
+  await page.locator("[name=level]").selectOption("entry");
   await click("설정 저장");
   await page.getByText("경험 기록하기").click();
   await page.getByLabel("경험 제목").fill("프론트엔드");
@@ -85,6 +86,7 @@ test("직무 선택과 언어 전환 및 이전 입력 보존", async ({ page })
   await page.getByText("설정 저장").click();
   await expect(role).toBeVisible();
   await role.selectOption("데이터 분석가");
+  await page.locator("[name=level]").selectOption("experienced");
   await page.getByText("설정 저장").click();
   await page.reload();
   await page.getByRole("button", { name: "EN", exact: true }).click();

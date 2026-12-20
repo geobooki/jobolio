@@ -14,10 +14,15 @@ const item = z.object({
   prompts: z.array(str).optional(),
 });
 export type Item = z.infer<typeof item>;
+const preferences = {
+  level: z.enum(["entry", "experienced"]).optional(),
+  region: str.optional(),
+};
 const doc = z.object({
   id: str,
   title: str,
   job: str,
+  target: z.object({ ...preferences, role: str }).optional(),
   text: str,
   versions: z
     .array(z.object({ text: str, savedAt: z.number().nullable() }))
@@ -29,6 +34,7 @@ const doc = z.object({
 });
 export type Doc = z.infer<typeof doc>;
 export const schema = z.object({
+  ...preferences,
   role: str,
   market: str,
   language: str,
