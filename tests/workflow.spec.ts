@@ -15,6 +15,7 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   await click("설정 저장");
   await page.getByText("경험 기록하기").click();
   await page.getByLabel("경험 제목").fill("프론트엔드");
+  await page.getByText("소속 · 업무 · 기간 추가").click();
   await page.getByLabel("회사 · 학교 · 단체명").fill("테스트랩");
   await page.getByLabel("직책 · 담당 업무").fill("웹 개발");
   await page.getByLabel("시작월").fill("2024-05");
@@ -24,6 +25,7 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
     page.getByRole("alert").filter({ hasText: "종료월" }),
   ).toBeVisible();
   await page.getByLabel("종료월").fill("2025-06");
+  await page.getByText("경험 설명 · 스킬 직접 수정").click();
   await page.getByLabel("경험 설명").fill("React로 앱 제작");
   await click("스킬 추출");
   await click("AI 인터뷰 시작");
@@ -124,6 +126,7 @@ test("진행 중인 경험 저장 및 수정", async ({ page }) => {
   await page.goto("/");
   await page.getByText("경험 기록하기").click();
   await page.getByLabel("경험 제목").fill("프로젝트 A");
+  await page.getByText("소속 · 업무 · 기간 추가").click();
   await page.getByLabel("시작월").fill("2025-01");
   await page.getByLabel("현재 진행 중").check();
   await expect(page.getByLabel("종료월")).toBeDisabled();

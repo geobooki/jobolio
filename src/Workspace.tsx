@@ -1,4 +1,5 @@
 "use client";
+import { Suggestions, AnswerChoices } from "./Suggestions";
 import { CollectPanel } from "./CollectPanel";
 import { Posting, jobTitle, prompts } from "./Posting";
 import { routes } from "./routes";
@@ -154,9 +155,10 @@ export default function Workspace({
       window.removeEventListener("storage", sync);
     };
   }, []);
+  const tabTitle = nav[p] + " | Jobolio";
   useEffect(() => {
-    document.title = nav[p] + " | Jobolio";
-  }, [nav, p]);
+    document.title = tabTitle;
+  }, [tabTitle]);
   function link(n: number, action = () => go(n)) {
     return {
       href: routes[n],
@@ -532,6 +534,7 @@ export default function Workspace({
                   } else go(1);
                 }}
               >
+                <Suggestions d={d} x={edit} en={en} change={E} />
                 {field(
                   t("경험 제목", "Experience title"),
                   edit.title,
@@ -539,32 +542,55 @@ export default function Workspace({
                   false,
                   true,
                 )}
-                <ExperienceDetails item={edit} en={en} change={E} />
-                {field(
-                  t("경험 설명", "Description"),
-                  edit.notes,
-                  (s) => E({ ...edit, notes: s }),
-                  true,
-                )}
-                {field(
-                  t("스킬 (쉼표로 구분)", "Skills (comma separated)"),
-                  edit.skills,
-                  (s) => E({ ...edit, skills: s }),
-                )}
-                <button
-                  type="button"
-                  onClick={() =>
-                    E({
-                      ...edit,
-                      skills: tags(
-                        [edit.skills, ...extract(facts(edit))].join(","),
-                      ).join(", "),
-                    })
+                <details
+                  open={
+                    !!(
+                      edit.start ||
+                      edit.organization ||
+                      edit.position ||
+                      edit.end ||
+                      edit.ongoing
+                    )
                   }
                 >
-                  <Glyph index={7} />
-                  {t("스킬 추출", "Extract skills")}
-                </button>
+                  <summary>
+                    {t("소속 · 업무 · 기간 추가", "Organization, role & dates")}
+                  </summary>
+                  <ExperienceDetails item={edit} en={en} change={E} />
+                </details>
+                <details open={!!edit.notes}>
+                  <summary>
+                    {t(
+                      "경험 설명 · 스킬 직접 수정",
+                      "Edit description & skills",
+                    )}
+                  </summary>{" "}
+                  {field(
+                    t("경험 설명", "Description"),
+                    edit.notes,
+                    (s) => E({ ...edit, notes: s }),
+                    true,
+                  )}
+                  {field(
+                    t("스킬 (쉼표로 구분)", "Skills (comma separated)"),
+                    edit.skills,
+                    (s) => E({ ...edit, skills: s }),
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      E({
+                        ...edit,
+                        skills: tags(
+                          [edit.skills, ...extract(facts(edit))].join(","),
+                        ).join(", "),
+                      })
+                    }
+                  >
+                    <Glyph index={7} />
+                    {t("스킬 추출", "Extract skills")}
+                  </button>
+                </details>
                 {edit.answers.map((a, i) => (
                   <div key={i}>
                     {field(
@@ -622,6 +648,14 @@ export default function Workspace({
                     {prompt && (focus || q || deep || index < 3) ? (
                       <div className="question" key={index}>
                         <b>{prompt}</b>
+                        {!focus && !q && (
+                          <AnswerChoices
+                            index={index}
+                            answer={answer}
+                            change={setAnswer}
+                            en={intl}
+                          />
+                        )}
                         <textarea
                           aria-label="Answer"
                           value={answer}
