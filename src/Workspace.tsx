@@ -1,4 +1,5 @@
 "use client";
+import { ReviewDraft } from "./ReviewDraft";
 import { JobReview } from "./JobReview";
 import { ResumeImport } from "./ResumeImport";
 import { UserRound } from "lucide-react";
@@ -72,6 +73,7 @@ export default function Workspace({ live }: { live: boolean }) {
     [doc, D] = useState<Doc>(),
     [focus, F] = useState(""),
     [busy, B] = useState(false);
+  const [question, setQuestion] = useState("");
   const [job, J] = useState(""),
     [title, T] = useState(""),
     [keys, K] = useState(""),
@@ -667,6 +669,7 @@ export default function Workspace({ live }: { live: boolean }) {
                   job,
                   (s) => {
                     J(s);
+                    setQuestion("");
                     analyze(s);
                   },
                   true,
@@ -745,6 +748,16 @@ export default function Workspace({ live }: { live: boolean }) {
                     languages,
                   )}
                 </div>
+                {kind === "자기소개서" &&
+                  field(
+                    t(
+                      "자기소개서 문항 (선택)",
+                      "Application question (optional)",
+                    ),
+                    question,
+                    setQuestion,
+                    true,
+                  )}
                 <Location
                   market={market}
                   value={region}
@@ -767,9 +780,12 @@ export default function Workspace({ live }: { live: boolean }) {
                   disabled={!title.trim() || !job.trim() || !selected.length}
                   onClick={() =>
                     run(async () => {
+                      const promptQuestion =
+                        kind === "자기소개서" ? question.trim() : "";
                       const bullet = kind === "Resume" || kind === "경력기술서";
                       const text = live
                         ? await generate("write", {
+                            question: promptQuestion,
                             preferencesOnly: targetLabel(target, lang === "en"),
                             job,
                             title,
@@ -822,6 +838,7 @@ export default function Workspace({ live }: { live: boolean }) {
                         kind,
                         market,
                         sources: selected,
+                        question: promptQuestion,
                         language: lang,
                         target,
                         job,
@@ -851,6 +868,7 @@ export default function Workspace({ live }: { live: boolean }) {
                         {x.title}
                         <small>
                           {x.market} · {x.kind}
+                          {x.question && <small>{x.question}</small>}
                           {x.target && (
                             <small>{targetLabel(x.target, en)}</small>
                           )}
@@ -865,6 +883,7 @@ export default function Workspace({ live }: { live: boolean }) {
                   <h3>
                     {doc.title} · {doc.kind}
                   </h3>
+                  {doc.question && <p>{doc.question}</p>}
                   {doc.target && <p>{targetLabel(doc.target, en)}</p>}
                   {select(
                     t("지원 상태", "Stage"),
@@ -912,9 +931,7 @@ export default function Workspace({ live }: { live: boolean }) {
                     en={en}
                     restore={(text) => D({ ...doc, text })}
                   />
-                  <small>
-                    {doc.text.length} {t("자", "characters")}
-                  </small>
+                  <ReviewDraft doc={doc} en={en} update={D} />
                   <details>
                     <summary>
                       {t("원본 공고 및 경험 확인", "Review job and sources")}

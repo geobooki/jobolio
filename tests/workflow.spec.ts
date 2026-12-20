@@ -37,15 +37,20 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   await expect(page.getByText("필수 · 0/1")).toBeVisible();
   await page.getByRole("checkbox").check();
   await expect(page.getByText(/AWS ·/)).toBeVisible();
+  await page.getByLabel(/자기소개서 문항/).fill("주요 성과는 무엇인가요?");
   await click("지원서 초안 만들기");
   await expect(page.getByLabel("Draft")).toHaveValue(/검색 개선/);
   await expect(page.getByLabel("Draft")).toHaveValue(
     /테스트랩 · 웹 개발 · 2024-05 – 2025-06/,
   );
   await page.getByLabel("Draft").fill("최종본");
+  await page.getByLabel("분량 제한").fill("6");
+  await page.getByLabel("계산 기준").selectOption("bytes");
+  await expect(page.getByText("3B 초과")).toBeVisible();
   await click("지원서 저장");
   await page.reload();
   await click("지원서 관리");
+  await expect(page.getByText("주요 성과는 무엇인가요?")).toBeVisible();
   await page.getByText("Jobolio", { exact: false }).last().click();
   await expect(page.getByLabel("Draft")).toHaveValue("최종본");
   await page.getByLabel("Draft").fill("수정본");
@@ -58,6 +63,7 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   await click("지원서 저장");
   await page.reload();
   await click("지원서 관리");
+  await expect(page.getByText("주요 성과는 무엇인가요?")).toBeVisible();
   await page.locator("main .row").first().click();
   await expect(page.getByText("버전 기록 (3)")).toBeVisible();
 });
