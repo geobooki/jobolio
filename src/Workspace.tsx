@@ -1,4 +1,5 @@
 "use client";
+import { Tracker, Schedule, countdown } from "./Tracker";
 import { ReviewDraft } from "./ReviewDraft";
 import { JobReview } from "./JobReview";
 import { ResumeImport } from "./ResumeImport";
@@ -861,22 +862,38 @@ export default function Workspace({ live }: { live: boolean }) {
                       <ArrowRight />
                     </button>
                   )}
-                  {d.docs.map((x) => (
-                    <button key={x.id} className="row" onClick={() => D(x)}>
-                      <FileText />
-                      <span>
-                        {x.title}
-                        <small>
-                          {x.market} · {x.kind}
-                          {x.question && <small>{x.question}</small>}
-                          {x.target && (
-                            <small>{targetLabel(x.target, en)}</small>
+                  <Tracker
+                    docs={d.docs}
+                    stages={stages}
+                    en={en}
+                    render={(x) => (
+                      <button key={x.id} className="row" onClick={() => D(x)}>
+                        <FileText />
+                        <span>
+                          {x.title}
+                          <small>
+                            {x.market} · {x.kind}
+                            {x.question && <small>{x.question}</small>}
+                            {x.target && (
+                              <small>{targetLabel(x.target, en)}</small>
+                            )}
+                          </small>
+                        </span>
+                        <span>
+                          {stages[x.stage]}
+                          {x.deadline && (
+                            <small>
+                              {x.deadline}{" "}
+                              {x.stage === 0 && countdown(x.deadline)}
+                            </small>
                           )}
-                        </small>
-                      </span>
-                      {stages[x.stage]}
-                    </button>
-                  ))}
+                          {x.interviewAt && x.stage === 2 && (
+                            <small>{x.interviewAt.replace("T", " ")}</small>
+                          )}
+                        </span>
+                      </button>
+                    )}
+                  />
                 </section>
               ) : (
                 <section className="card">
@@ -891,6 +908,7 @@ export default function Workspace({ live }: { live: boolean }) {
                     stages,
                     (s) => D({ ...doc, stage: stages.indexOf(s) }),
                   )}
+                  <Schedule doc={doc} change={D} en={en} />
                   {d.profile &&
                     profileBlock(d.profile, doc.language === "en") && (
                       <details>
