@@ -1,4 +1,5 @@
 "use client";
+import { ResumeImport } from "./ResumeImport";
 import { UserRound } from "lucide-react";
 import { Profile, profileBlock } from "./Profile";
 import { ExperienceDetails } from "./ExperienceDetails";
@@ -415,40 +416,53 @@ export default function Workspace({ live }: { live: boolean }) {
                 {p === 1 && !edit && add}
               </div>
             )}
-            {(p === 1 || p === 2) && !edit && (
-              <section className="card">
-                {p === 2 && (
-                  <button className="primary" onClick={() => start(fresh(), 2)}>
-                    {t("새 인터뷰 시작", "New interview")}
-                  </button>
-                )}
-                {d.items.map((x) => (
-                  <button
-                    className="row"
-                    key={x.id}
-                    onClick={() => start(x, p)}
-                  >
-                    <FolderOpen />
-                    <span>
-                      {x.title}
-                      <small>
-                        {[experienceSummary(x, en), x.skills]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </small>
-                    </span>
-                    <ChevronRight />
-                  </button>
-                ))}
-                {!d.items.length && (
-                  <p>
-                    {t(
-                      "새 경험을 추가해 주세요.",
-                      "Add your first experience.",
-                    )}
-                  </p>
-                )}
+            {p === 1 && (
+              <section
+                className="card"
+                style={edit ? { display: "none" } : undefined}
+              >
+                <ResumeImport en={en} open={(x) => start(x)} />
               </section>
+            )}
+            {(p === 1 || p === 2) && !edit && (
+              <>
+                <section className="card">
+                  {p === 2 && (
+                    <button
+                      className="primary"
+                      onClick={() => start(fresh(), 2)}
+                    >
+                      {t("새 인터뷰 시작", "New interview")}
+                    </button>
+                  )}
+                  {d.items.map((x) => (
+                    <button
+                      className="row"
+                      key={x.id}
+                      onClick={() => start(x, p)}
+                    >
+                      <FolderOpen />
+                      <span>
+                        {x.title}
+                        <small>
+                          {[experienceSummary(x, en), x.skills]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
+                      </span>
+                      <ChevronRight />
+                    </button>
+                  ))}
+                  {!d.items.length && (
+                    <p>
+                      {t(
+                        "새 경험을 추가해 주세요.",
+                        "Add your first experience.",
+                      )}
+                    </p>
+                  )}
+                </section>
+              </>
             )}
             {edit && (
               <form
