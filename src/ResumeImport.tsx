@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FileUp } from "lucide-react";
 import { extract, type Item } from "./model";
 
-async function read(file: File) {
+export async function read(file: File) {
   if (file.size > 5 * 1024 * 1024) throw Error();
   const ext = file.name.split(".").pop()?.toLowerCase();
   if (ext === "txt") return file.text();

@@ -1,4 +1,5 @@
 "use client";
+import { CollectPanel } from "./CollectPanel";
 import { Posting, jobTitle, prompts } from "./Posting";
 import { routes } from "./routes";
 import { Autosave, Recovery, forget } from "./Recovery";
@@ -464,6 +465,12 @@ export default function Workspace({
                 className="card"
                 style={edit ? { display: "none" } : undefined}
               >
+                <CollectPanel
+                  d={d}
+                  en={en}
+                  save={save}
+                  open={(x) => start(x)}
+                />
                 <ResumeImport en={en} open={(x) => start(x)} />
               </section>
             )}

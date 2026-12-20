@@ -23,13 +23,11 @@ for (const ext of ["pdf", "docx", "txt"]) {
     await page.goto("/");
     await page.locator("nav").getByText("경험 보관함").click();
     await page.getByText("이력서 가져오기").click();
-    await page
-      .getByLabel("이력서 파일")
-      .setInputFiles({
-        name: "test." + ext,
-        mimeType: "application/octet-stream",
-        buffer,
-      });
+    await page.getByLabel("이력서 파일").setInputFiles({
+      name: "test." + ext,
+      mimeType: "application/octet-stream",
+      buffer,
+    });
     await expect(page.getByLabel(/내용 검토/)).toHaveValue(/React portfolio/);
     await page.getByText("검토 후 추가").first().click();
     await expect(page.getByLabel(/스킬 \(/)).toHaveValue("React");
@@ -40,3 +38,54 @@ for (const ext of ["pdf", "docx", "txt"]) {
     await expect(page.locator("section > button.row")).toContainText(text);
   });
 }
+test("기존 지원서와 업로드 파일에서 중복 경험을 확인 후 한 번만 저장", async ({
+  page,
+}) => {
+  const text = "React로 검색 기능을 개발했습니다.";
+  await page.addInitScript(
+    (body) =>
+      localStorage.setItem(
+        "jobolio.v1",
+        JSON.stringify({
+          role: "",
+          market: "KR",
+          language: "ko",
+          interview: "ko",
+          items: [],
+          docs: [
+            {
+              id: "d",
+              title: "회사 A",
+              job: "공고",
+              text: body,
+              market: "KR",
+              kind: "자기소개서",
+              sources: [],
+              stage: 1,
+            },
+          ],
+        }),
+      ),
+    text,
+  );
+  await page.goto("/experiences");
+  await page.getByText("이전 지원서에서 경험 찾기").click();
+  await page
+    .getByLabel(/지원서 여러 개 선택/)
+    .setInputFiles(
+      ["B", "C"].map((name) => ({
+        name: name + ".txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from(text),
+      })),
+    );
+  await expect(page.getByText("B.txt · C.txt", { exact: true })).toBeVisible();
+  await page.getByText("경험 후보 찾기").click();
+  await expect(page.getByText("경험 후보 1")).toBeVisible();
+  await page.getByRole("checkbox", { name: /React/ }).check();
+  await page.getByText("선택한 경험 저장 (1)").click();
+  await page.getByText("경험 후보 찾기").click();
+  await expect(
+    page.getByText("새로운 경험 문단을 찾지 못했어요."),
+  ).toBeVisible();
+});
