@@ -1,4 +1,5 @@
 "use client";
+import { Autosave, Recovery, forget } from "./Recovery";
 import { Tracker, Schedule, countdown } from "./Tracker";
 import { ReviewDraft } from "./ReviewDraft";
 import { JobReview } from "./JobReview";
@@ -856,6 +857,7 @@ export default function Workspace({ live }: { live: boolean }) {
             {p === 4 &&
               (!doc ? (
                 <section className="card">
+                  <Recovery docs={d.docs} open={D} en={en} />
                   {!d.docs.length && (
                     <button onClick={() => go(3)}>
                       {nav[3]}
@@ -900,6 +902,11 @@ export default function Workspace({ live }: { live: boolean }) {
                   <h3>
                     {doc.title} · {doc.kind}
                   </h3>
+                  <Autosave
+                    en={en}
+                    doc={doc}
+                    previous={d.docs.find((d) => d.id === doc.id)}
+                  />
                   {doc.question && <p>{doc.question}</p>}
                   {doc.target && <p>{targetLabel(doc.target, en)}</p>}
                   {select(
@@ -972,6 +979,7 @@ export default function Workspace({ live }: { live: boolean }) {
                           ...d,
                           docs: recordVersion(doc, d.docs),
                         });
+                        forget(doc.id);
                         go(4);
                       }}
                     >
@@ -985,6 +993,7 @@ export default function Workspace({ live }: { live: boolean }) {
                             ...d,
                             docs: d.docs.filter((v) => v.id !== doc.id),
                           });
+                          forget(doc.id);
                           go(4);
                         }
                       }}
@@ -1103,11 +1112,14 @@ export default function Workspace({ live }: { live: boolean }) {
                                 )
                               )
                                 return;
-                              if (i === 2) await cloud!.auth.signOut();
-                              else {
+                              if (i === 2) {
+                                await cloud!.auth.signOut();
+                                forget();
+                              } else {
                                 const x = await backup(i ? undefined : d);
                                 if (x) {
                                   save(x);
+                                  forget();
                                   defaults(x);
                                   go(0);
                                 }
@@ -1139,6 +1151,7 @@ export default function Workspace({ live }: { live: boolean }) {
                         )
                       ) {
                         localStorage.removeItem(key);
+                        forget();
                         location.reload();
                       }
                     }}

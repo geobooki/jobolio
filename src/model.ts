@@ -18,7 +18,7 @@ const preferences = {
   level: z.enum(["entry", "experienced"]).optional(),
   region: str.optional(),
 };
-const doc = z.object({
+export const docSchema = z.object({
   id: str,
   title: str,
   job: str,
@@ -39,7 +39,7 @@ const doc = z.object({
   sources: z.array(item),
   stage: z.number().int().min(0).max(4),
 });
-export type Doc = z.infer<typeof doc>;
+export type Doc = z.infer<typeof docSchema>;
 export const schema = z.object({
   profile: z
     .object({
@@ -61,7 +61,7 @@ export const schema = z.object({
   language: str,
   interview: str,
   items: z.array(item),
-  docs: z.array(doc),
+  docs: z.array(docSchema),
 });
 export type Data = z.infer<typeof schema>;
 export const empty: Data = {
