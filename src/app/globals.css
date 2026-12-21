@@ -454,3 +454,155 @@ summary {
 .choices button[aria-pressed="true"]::before {
   content: "✓";
 }
+.period {
+  display: grid;
+  gap: 10px;
+}
+.period > .bar span,
+.duration {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.period-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.period-fields button {
+  padding: 14px 16px;
+  background: #f6fafc;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  text-align: left;
+  gap: 12px;
+  line-height: 1.4;
+}
+.period-fields svg {
+  color: var(--accent);
+}
+.period-fields small {
+  font-size: 12px;
+  margin: 0 0 3px;
+  font-weight: 550;
+}
+.period-fields button:hover,
+.period-fields button[aria-pressed="true"] {
+  background: #e8f9f1;
+  border-color: var(--primary);
+  color: var(--accent);
+}
+.period dialog {
+  margin: auto;
+  border: 0;
+  border-radius: 24px;
+  color: var(--ink);
+  width: min(424px, 94vw);
+  max-height: 94dvh;
+  box-shadow: 0 18px 70px #143b5240;
+}
+.period dialog::backdrop {
+  background: #132e435c;
+  backdrop-filter: blur(4px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.month-panel {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+.month-panel .bar button:not(.primary) {
+  padding: 6px;
+  color: var(--accent);
+}
+.month-panel .bar .primary {
+  padding: 11px 22px;
+}
+.month-panel input[type="checkbox"] {
+  margin: 0;
+}
+.month-panel button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.year-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.year-row select {
+  margin: 0;
+  width: auto;
+  border: none;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 6px;
+  cursor: pointer;
+}
+.year-row button {
+  background: var(--canvas);
+  border-radius: 50%;
+  padding: 9px;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.month-grid button {
+  transition: none;
+  position: relative;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.month-grid .inside {
+  background: var(--sky);
+  color: var(--blue);
+}
+.month-grid button:hover:not(:disabled) {
+  background: var(--mint);
+}
+.month-grid button.edge,
+.month-grid button.edge:hover:not(:disabled) {
+  background: var(--primary);
+  color: white;
+}
+.month-grid i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 4px;
+  background: currentColor;
+  color: inherit;
+}
+.duration {
+  background: var(--canvas);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .period-fields {
+    gap: 8px;
+  }
+  .period-fields button {
+    padding: 11px 9px;
+    font-size: 14px;
+    gap: 7px;
+  }
+  .period-fields svg {
+    width: 17px;
+  }
+  .month-panel {
+    padding: 18px;
+    gap: 13px;
+  }
+  .month-panel .bar {
+    gap: 5px;
+  }
+}

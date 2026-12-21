@@ -16,16 +16,18 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   await page.getByText("경험 기록하기").click();
   await page.getByText("제목 직접 입력").click();
   await page.getByLabel("경험 제목").fill("프론트엔드");
-  await page.getByText("소속 · 업무 · 기간 추가").click();
+  await page.getByText("소속 · 담당 업무 직접 입력").click();
   await page.getByLabel("회사 · 학교 · 단체명").fill("테스트랩");
   await page.getByLabel("직책 · 담당 업무").fill("웹 개발");
-  await page.getByLabel("시작월").fill("2024-05");
-  await page.getByLabel("종료월").fill("2024-04");
-  await click("저장");
-  await expect(
-    page.getByRole("alert").filter({ hasText: "종료월" }),
-  ).toBeVisible();
-  await page.getByLabel("종료월").fill("2025-06");
+  await click("시작월");
+  const picker = page.getByRole("dialog");
+  await picker.getByLabel("연도", { exact: true }).selectOption("2024");
+  await click("2024년 5월");
+  await expect(picker.getByLabel("2024년 4월")).toBeDisabled();
+  await picker.getByLabel("연도", { exact: true }).selectOption("2025");
+  await click("2025년 6월");
+  await expect(picker.getByText("총 1년 2개월")).toBeVisible();
+  await click("기간 적용");
   await page.getByText("경험 설명 · 스킬 직접 수정").click();
   await page.getByLabel("경험 설명").fill("React로 앱 제작");
   await click("스킬 추출");
@@ -131,16 +133,21 @@ test("진행 중인 경험 저장 및 수정", async ({ page }) => {
   await page.getByText("경험 기록하기").click();
   await page.getByText("제목 직접 입력").click();
   await page.getByLabel("경험 제목").fill("프로젝트 A");
-  await page.getByText("소속 · 업무 · 기간 추가").click();
-  await page.getByLabel("시작월").fill("2025-01");
+  const choose = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await choose("시작월");
+  await page.getByLabel("연도", { exact: true }).selectOption("2025");
+  await choose("2025년 1월");
   await page.getByLabel("현재 진행 중").check();
-  await expect(page.getByLabel("종료월")).toBeDisabled();
+  await choose("기간 적용");
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await page.reload();
   await page.getByText("2025-01 – 현재").click();
+  await choose("종료월");
   await expect(page.getByLabel("현재 진행 중")).toBeChecked();
   await page.getByLabel("현재 진행 중").uncheck();
-  await page.getByLabel("종료월").fill("2025-01");
+  await choose("2025년 1월");
+  await choose("기간 적용");
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await expect(page.getByText("2025-01 – 2025-01")).toBeVisible();
 });

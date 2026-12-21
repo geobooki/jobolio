@@ -1,4 +1,5 @@
 "use client";
+import { Period } from "./Period";
 import { Suggestions, AnswerChoices } from "./Suggestions";
 import { CollectPanel } from "./CollectPanel";
 import { Posting, jobTitle, prompts } from "./Posting";
@@ -547,18 +548,13 @@ export default function Workspace({
                     true,
                   )}
                 </details>
-                <details
-                  open={
-                    !!(
-                      edit.start ||
-                      edit.organization ||
-                      edit.end ||
-                      edit.ongoing
-                    )
-                  }
-                >
+                <Period item={edit} en={en} change={E} />
+                <details>
                   <summary>
-                    {t("소속 · 업무 · 기간 추가", "Organization, role & dates")}
+                    {t(
+                      "소속 · 담당 업무 직접 입력",
+                      "Enter organization & responsibilities",
+                    )}
                   </summary>
                   <ExperienceDetails item={edit} en={en} change={E} />
                 </details>
