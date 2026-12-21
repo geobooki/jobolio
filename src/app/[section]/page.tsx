@@ -1,3 +1,4 @@
+import { liveEnabled } from "../../aiPolicy";
 import { routes } from "../../routes";
 import Workspace from "../../Workspace";
 export const dynamicParams = false;
@@ -11,9 +12,6 @@ export default async function Section({
 }) {
   const { section } = await params;
   return (
-    <Workspace
-      initial={routes.indexOf("/" + section)}
-      live={process.env.AI_MODE === "live"}
-    />
+    <Workspace initial={routes.indexOf("/" + section)} live={liveEnabled()} />
   );
 }

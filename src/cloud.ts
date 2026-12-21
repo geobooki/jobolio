@@ -1,3 +1,4 @@
+import { safeRequest } from "./aiInput";
 import { createClient } from "@supabase/supabase-js";
 import { schema, type Data } from "./model";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -19,7 +20,13 @@ export async function backup(data?: Data) {
     .throwOnError();
   return schema.parse(result.data.data);
 }
-export async function generate(task: string, input: unknown) {
+export async function generate(
+  task: string,
+  input: unknown,
+  profile?: Data["profile"],
+) {
+  const parsed = safeRequest({ task, input }, profile);
+  if (!parsed.success) throw Error();
   const token = (await cloud?.auth.getSession())?.data.session?.access_token;
   if (!token) throw Error();
   const r = await fetch("/api/ai", {
@@ -28,7 +35,7 @@ export async function generate(task: string, input: unknown) {
       Authorization: "Bearer " + token,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ task, input }),
+    body: JSON.stringify(parsed.data),
   });
   if (!r.ok) throw Error();
   return await r.text();

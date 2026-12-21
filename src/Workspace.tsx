@@ -625,8 +625,8 @@ export default function Workspace({
                     <p>
                       {live
                         ? t(
-                            "AI 질문 요청 시 경험 내용이 OpenAI로 전송됩니다.",
-                            "AI questions send this experience to OpenAI.",
+                            "AI 질문 요청 시 감지한 개인정보를 가린 뒤 경험을 OpenAI로 보냅니다.",
+                            "Detected personal data is masked before sending this experience to OpenAI.",
                           )
                         : t(
                             "연습 모드 · 기본 질문으로 진행해요.",
@@ -639,12 +639,16 @@ export default function Workspace({
                         onClick={() =>
                           run(async () =>
                             Q(
-                              await generate("ask", {
-                                preferencesOnly: targetLabel(d, intl),
-                                edit,
-                                focus,
-                                language: d.interview,
-                              }),
+                              await generate(
+                                "ask",
+                                {
+                                  preferencesOnly: targetLabel(d, intl),
+                                  edit,
+                                  focus,
+                                  language: d.interview,
+                                },
+                                d.profile,
+                              ),
                             ),
                           )
                         }
@@ -989,8 +993,8 @@ export default function Workspace({
                 <p>
                   {live
                     ? t(
-                        "공고와 선택한 경험을 OpenAI로 전송합니다. 생성 후 사실을 확인하세요.",
-                        "Sends the job and selected experiences to OpenAI. Review all claims.",
+                        "감지한 개인정보를 가린 뒤 공고와 경험을 OpenAI로 보냅니다. 생성 후 사실을 확인하세요.",
+                        "Detected personal data is masked before sending the job and experiences to OpenAI. Review all claims.",
                       )
                     : t(
                         "연습 모드에서는 원문을 그대로 배치해요. 번역은 제공하지 않아요.",
@@ -1006,16 +1010,23 @@ export default function Workspace({
                         kind === "자기소개서" ? question.trim() : "";
                       const bullet = kind === "Resume" || kind === "경력기술서";
                       const text = live
-                        ? await generate("write", {
-                            question: promptQuestion,
-                            preferencesOnly: targetLabel(target, lang === "en"),
-                            job,
-                            title,
-                            kind,
-                            market,
-                            language: lang,
-                            experiences: selected,
-                          })
+                        ? await generate(
+                            "write",
+                            {
+                              question: promptQuestion,
+                              preferencesOnly: targetLabel(
+                                target,
+                                lang === "en",
+                              ),
+                              job,
+                              title,
+                              kind,
+                              market,
+                              language: lang,
+                              experiences: selected,
+                            },
+                            d.profile,
+                          )
                         : [
                             title,
                             d.level
