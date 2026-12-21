@@ -70,15 +70,13 @@ test("기존 지원서와 업로드 파일에서 중복 경험을 확인 후 한
   );
   await page.goto("/experiences");
   await page.getByText("이전 지원서에서 경험 찾기").click();
-  await page
-    .getByLabel(/지원서 여러 개 선택/)
-    .setInputFiles(
-      ["B", "C"].map((name) => ({
-        name: name + ".txt",
-        mimeType: "text/plain",
-        buffer: Buffer.from(text),
-      })),
-    );
+  await page.getByLabel(/지원서 여러 개 선택/).setInputFiles(
+    ["B", "C"].map((name) => ({
+      name: name + ".txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(text),
+    })),
+  );
   await expect(page.getByText("B.txt · C.txt", { exact: true })).toBeVisible();
   await page.getByText("경험 후보 찾기").click();
   await expect(page.getByText("경험 후보 1")).toBeVisible();
@@ -88,4 +86,23 @@ test("기존 지원서와 업로드 파일에서 중복 경험을 확인 후 한
   await expect(
     page.getByText("새로운 경험 문단을 찾지 못했어요."),
   ).toBeVisible();
+});
+test("파일 검토와 경험 저장 전에 연락처를 가린다", async ({ page }) => {
+  await page.goto("/experiences");
+  await page.getByText("이력서 가져오기").click();
+  await page
+    .getByLabel("이력서 파일")
+    .setInputFiles({
+      name: "resume.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("React 개발\n010-1234-5678 user@example.org"),
+    });
+  await expect(page.getByLabel(/내용 검토/)).toHaveValue(
+    "React 개발\n[MASKED] [MASKED]",
+  );
+  await page.getByText("검토 후 추가").first().click();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+  const saved = await page.evaluate(() => localStorage.getItem("jobolio.v1"));
+  expect(saved).toContain("[MASKED]");
+  expect(saved).not.toMatch(/010-1234|example.org/);
 });

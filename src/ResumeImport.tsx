@@ -1,3 +1,5 @@
+import { mask } from "./privacy";
+import type { Data } from "./model";
 import { useState } from "react";
 import { FileUp } from "lucide-react";
 import { extract, type Item } from "./model";
@@ -53,14 +55,16 @@ export async function read(file: File) {
 export function ResumeImport({
   en,
   open,
+  profile,
 }: {
   en: boolean;
+  profile?: Data["profile"];
   open: (x: Item) => void;
 }) {
   const [text, setText] = useState(""),
     [loading, setLoading] = useState(false),
     [failed, error] = useState(false);
-  const parts = text
+  const parts = mask(text, profile)
     .split(/\n\s*\n/)
     .map((s) => s.trim())
     .filter(Boolean);
@@ -72,8 +76,8 @@ export function ResumeImport({
       </summary>
       <small>
         {en
-          ? "PDF, DOCX, TXT · up to 5 MB and 25 PDF pages. Read locally. Remove personal data before saving."
-          : "PDF, DOCX, TXT · 최대 5MB, PDF 25쪽. 기기에서만 읽어요. 저장 전 개인정보를 지워 주세요."}
+          ? "PDF, DOCX, TXT · up to 5 MB and 25 PDF pages. Read locally. Detected personal data is masked locally. Check for missed details."
+          : "PDF, DOCX, TXT · 최대 5MB, PDF 25쪽. 기기에서만 읽어요. 감지한 개인정보를 자동으로 가려요. 누락된 정보가 없는지 확인하세요."}
       </small>
       <input
         aria-label={en ? "Resume file" : "이력서 파일"}
@@ -90,7 +94,7 @@ export function ResumeImport({
           try {
             const s = (await read(file)).trim();
             if (!s || s.length > 80000) throw Error();
-            setText(s);
+            setText(mask(s, profile));
           } catch {
             error(true);
           } finally {
@@ -114,6 +118,7 @@ export function ResumeImport({
           value={text}
           disabled={loading}
           maxLength={80000}
+          onBlur={() => setText(mask(text, profile))}
           onChange={(e) => setText(e.target.value)}
         />
       </label>

@@ -476,7 +476,11 @@ export default function Workspace({
                   save={save}
                   open={(x) => start(x)}
                 />
-                <ResumeImport en={en} open={(x) => start(x)} />
+                <ResumeImport
+                  profile={d.profile}
+                  en={en}
+                  open={(x) => start(x)}
+                />
               </section>
             )}
             {(p === 1 || p === 2) && !edit && (

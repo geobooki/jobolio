@@ -1,3 +1,4 @@
+import { mask } from "./privacy";
 import { useState } from "react";
 import { read } from "./ResumeImport";
 import { collect, type Paper } from "./collect";
@@ -44,8 +45,8 @@ export function CollectPanel({
       </summary>
       <p className="my-3">
         {t(
-          "기기에서만 분석해요. 같은 문단은 한 번만 보여줘요. 개인정보와 실제로 하지 않은 일을 제외하고 선택하세요.",
-          "Local analysis only. Repeated passages appear once. Check personal data and select only your own work.",
+          "기기에서만 분석해요. 감지한 개인정보를 자동으로 가려요. 개인정보와 실제로 하지 않은 일을 제외하고 선택하세요.",
+          "Local analysis only. Detected personal data is masked. Check personal data and select only your own work.",
         )}
       </p>
       <label className="flex gap-2 items-center">
@@ -83,7 +84,10 @@ export function CollectPanel({
               try {
                 const text = (await read(file)).trim();
                 if (text && text.length <= 80000)
-                  papers.push({ name: file.name, text });
+                  papers.push({
+                    name: mask(file.name, d.profile),
+                    text: mask(text, d.profile),
+                  });
               } catch {
                 continue;
               }
@@ -108,7 +112,10 @@ export function CollectPanel({
             [
               ...files,
               ...(useSaved
-                ? d.docs.map((x) => ({ name: x.title, text: x.text }))
+                ? d.docs.map((x) => ({
+                    name: mask(x.title, d.profile),
+                    text: mask(x.text, d.profile),
+                  }))
                 : []),
             ],
             d.items,
