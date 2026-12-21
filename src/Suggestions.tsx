@@ -1,3 +1,4 @@
+import { ActivityChoices } from "./ActivityChoices";
 import { type Data, type Item, extract, tags, facts } from "./model";
 import { groupOf, roleLabel } from "./RoleSelect";
 const skills: Record<string, string> = {
@@ -30,6 +31,7 @@ export function Choices({
       {values.map((v) => (
         <button
           key={v}
+          aria-label={v}
           type="button"
           aria-pressed={current.includes(v)}
           onClick={() => choose(v)}
@@ -183,6 +185,7 @@ export function Suggestions({
           choose={(title) => change({ ...x, title })}
         />
       )}
+      <ActivityChoices role={d.role} item={x} change={change} en={en} />
       {orgs.length > 0 && (
         <>
           <small>{en ? "Previous organizations" : "이전 소속 다시 사용"}</small>

@@ -14,6 +14,7 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   await page.locator("[name=level]").selectOption("entry");
   await click("설정 저장");
   await page.getByText("경험 기록하기").click();
+  await page.getByText("제목 직접 입력").click();
   await page.getByLabel("경험 제목").fill("프론트엔드");
   await page.getByText("소속 · 업무 · 기간 추가").click();
   await page.getByLabel("회사 · 학교 · 단체명").fill("테스트랩");
@@ -29,6 +30,7 @@ test("경험 등록부터 공고 매칭, 초안 편집과 복원까지", async (
   await page.getByLabel("경험 설명").fill("React로 앱 제작");
   await click("스킬 추출");
   await click("AI 인터뷰 시작");
+  await page.getByText("답변 직접 작성").click();
   await page.getByLabel("Answer").fill("검색 개선");
   await click("답변 추가");
   await click("저장");
@@ -90,7 +92,9 @@ test("추가 버튼 없이 인터뷰 답변 저장", async ({ page }) => {
   await page.goto("/");
   await page.locator("nav").getByText("AI 인터뷰").click();
   await page.getByText("새 인터뷰 시작").click();
+  await page.getByText("제목 직접 입력").click();
   await page.getByLabel("경험 제목").fill("업무 자동화");
+  await page.getByText("답변 직접 작성").click();
   await page.getByLabel("Answer").fill("수기 입력 개선");
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await page.getByText("업무 자동화").click();
@@ -125,6 +129,7 @@ test("직무 선택과 언어 전환 및 이전 입력 보존", async ({ page })
 test("진행 중인 경험 저장 및 수정", async ({ page }) => {
   await page.goto("/");
   await page.getByText("경험 기록하기").click();
+  await page.getByText("제목 직접 입력").click();
   await page.getByLabel("경험 제목").fill("프로젝트 A");
   await page.getByText("소속 · 업무 · 기간 추가").click();
   await page.getByLabel("시작월").fill("2025-01");

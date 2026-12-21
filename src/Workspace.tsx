@@ -535,19 +535,23 @@ export default function Workspace({
                 }}
               >
                 <Suggestions d={d} x={edit} en={en} change={E} />
-                {field(
-                  t("경험 제목", "Experience title"),
-                  edit.title,
-                  (s) => E({ ...edit, title: s }),
-                  false,
-                  true,
-                )}
+                <details>
+                  <summary>
+                    {edit.title || t("제목 직접 입력", "Enter a custom title")}
+                  </summary>
+                  {field(
+                    t("경험 제목", "Experience title"),
+                    edit.title,
+                    (s) => E({ ...edit, title: s }),
+                    false,
+                    true,
+                  )}
+                </details>
                 <details
                   open={
                     !!(
                       edit.start ||
                       edit.organization ||
-                      edit.position ||
                       edit.end ||
                       edit.ongoing
                     )
@@ -592,7 +596,8 @@ export default function Workspace({
                   </button>
                 </details>
                 {edit.answers.map((a, i) => (
-                  <div key={i}>
+                  <details key={i}>
+                    <summary>{a || t("건너뛴 답변", "Skipped answer")}</summary>
                     {field(
                       edit.prompts?.[i] ||
                         questions[+intl][i] ||
@@ -606,7 +611,7 @@ export default function Workspace({
                           ),
                         }),
                     )}
-                  </div>
+                  </details>
                 ))}
                 {p === 1 ? (
                   <button type="button" onClick={() => start(edit, 2)}>
@@ -656,11 +661,16 @@ export default function Workspace({
                             en={intl}
                           />
                         )}
-                        <textarea
-                          aria-label="Answer"
-                          value={answer}
-                          onChange={(e) => setAnswer(e.target.value)}
-                        />
+                        <details open={!!(focus || q)}>
+                          <summary>
+                            {t("답변 직접 작성", "Write your own answer")}
+                          </summary>
+                          <textarea
+                            aria-label="Answer"
+                            value={answer}
+                            onChange={(e) => setAnswer(e.target.value)}
+                          />
+                        </details>
                         <div className="bar">
                           {[true, false].map((skip) => (
                             <button
@@ -711,7 +721,17 @@ export default function Workspace({
                   </>
                 )}
                 <div className="bar">
-                  <button className="primary">{t("저장", "Save")}</button>
+                  <button disabled={!edit.title.trim()} className="primary">
+                    {t("저장", "Save")}
+                  </button>
+                  {!edit.title.trim() && (
+                    <small>
+                      {t(
+                        "경험 유형을 선택하거나 제목을 입력하세요.",
+                        "Choose a type or enter a title.",
+                      )}
+                    </small>
+                  )}
                   <button type="button" onClick={() => go(1)}>
                     {t("취소", "Cancel")}
                   </button>
