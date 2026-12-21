@@ -13,11 +13,11 @@ test("기능 주소 직접 열기, 새로고침, 뒤로 가기, 새 탭", async 
     );
   }
   await page.reload();
-  await expect(page.getByLabel("이름", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("관련 경력 (년)")).toBeVisible();
   await page.locator('nav a[href="/jobs"]').click();
   await expect(page).toHaveURL(/\/jobs$/);
   await page.goBack();
-  await expect(page.getByLabel("이름", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("관련 경력 (년)")).toBeVisible();
   const opened = context.waitForEvent("page");
   await page
     .locator('nav a[href="/applications"]')
