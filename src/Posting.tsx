@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 export function jobTitle(s: string) {
   const company = s.match(/^(?:기업명|회사명|Company)\s*[:：]\s*(.+)/im)?.[1];
   const role = s.match(
@@ -39,9 +39,11 @@ export function Posting({
   hasJob,
 }: {
   en: boolean;
-  apply: (title: string, job: string, url: string) => void;
+  apply: (title: string, job: string, url: string, partial: boolean) => void;
   hasJob: boolean;
 }) {
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
   const [url, U] = useState(""),
     [state, S] = useState("");
   return (
@@ -77,13 +79,17 @@ export function Posting({
             return;
           S("loading");
           try {
+            const controller = new AbortController();
+            pending.current = controller;
             const r = await fetch("/api/job", {
+              signal: controller.signal,
               method: "POST",
               body: url.trim(),
             });
             if (!r.ok) throw Error();
             const data = await r.json();
-            apply(data.title, data.job, data.url);
+            if (!controller.signal.aborted)
+              apply(data.title, data.job, data.url, !!data.partial);
             S(data.partial ? "partial" : "ok");
           } catch {
             S("error");
@@ -101,15 +107,8 @@ export function Posting({
       {state === "error" && (
         <p role="alert">
           {en
-            ? "Unavailable. Paste the job description below."
-            : "공고를 읽을 수 없어요. 아래에 공고 본문을 붙여 넣으면 제목과 키워드를 추출해요."}
-        </p>
-      )}
-      {state === "partial" && (
-        <p>
-          {en
-            ? "Summary only. Check the original."
-            : "요약만 불러왔어요. 원문에서 누락된 요건을 확인하세요."}
+            ? "Unavailable. Choose Paste text to enter the job description."
+            : "공고를 읽을 수 없어요. 공고 붙여넣기를 선택하고 본문을 붙여 넣으면 제목과 키워드를 추출해요."}
         </p>
       )}
     </section>

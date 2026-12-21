@@ -77,6 +77,7 @@ groups.forEach(([[family], roles], i) => {
       await expect(page.getByLabel("문서 유형")).toHaveValue(
         resolved === "KR" ? "자기소개서" : "Resume",
       );
+      await page.getByText("제목 직접 수정").click();
       await page.getByLabel("회사 · 직무").fill("테스트 기업");
       await page.getByLabel("채용공고").fill(skill + " 필요");
       await expect(page.getByRole("checkbox")).toBeChecked();

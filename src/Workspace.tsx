@@ -70,6 +70,8 @@ export default function Workspace({
     [doc, D] = useState<Doc>(),
     [focus, F] = useState(""),
     [busy, B] = useState(false);
+  const [source, setSource] = useState("paste");
+  const [partial, setPartial] = useState(false);
   const [sourceURL, setURL] = useState("");
   const [question, setQuestion] = useState("");
   const [job, J] = useState(""),
@@ -760,40 +762,112 @@ export default function Workspace({
             {p === 3 && (
               <section className="card">
                 {d.role && <p>{targetLabel(target, en)}</p>}
-                <Posting
-                  en={en}
-                  hasJob={!!job.trim()}
-                  apply={(name, body, url) => {
-                    T(name);
-                    J(body);
-                    setURL(url);
-                    setQuestion("");
-                    analyze(body);
-                    M("KR");
-                    H("자기소개서");
-                    if (!locations("KR").includes(region)) setRegion("");
-                  }}
-                />
+                <div className="choices">
+                  {[
+                    ["paste", t("공고 붙여넣기", "Paste text")],
+                    ["link", t("링크로 가져오기", "Import link")],
+                    ...(d.docs.length
+                      ? [["saved", t("이전 공고", "Saved jobs")]]
+                      : []),
+                  ].map(([key, label]) => (
+                    <button
+                      key={key}
+                      aria-pressed={source === key}
+                      onClick={() => setSource(key)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {source === "saved" &&
+                  d.docs.map((x) => (
+                    <button
+                      className="row"
+                      key={x.id}
+                      onClick={() => {
+                        if (
+                          job.trim() &&
+                          !confirm(
+                            t(
+                              "입력한 공고를 교체할까요?",
+                              "Replace the entered posting?",
+                            ),
+                          )
+                        )
+                          return;
+                        J(x.job);
+                        T(x.title);
+                        setURL("");
+                        setQuestion(x.question || "");
+                        M(x.market);
+                        H(x.kind);
+                        L(x.language || (x.market === "KR" ? "ko" : "en"));
+                        setRegion(x.target?.region || "");
+                        analyze(x.job);
+                        setSource("paste");
+                      }}
+                    >
+                      {x.title} · {x.kind}
+                    </button>
+                  ))}
+                {source === "link" && (
+                  <Posting
+                    en={en}
+                    hasJob={!!job.trim()}
+                    apply={(name, body, url, incomplete) => {
+                      setPartial(incomplete);
+                      setSource("paste");
+                      T(name);
+                      J(body);
+                      setURL(url);
+                      setQuestion("");
+                      analyze(body);
+                      M("KR");
+                      H("자기소개서");
+                      if (!locations("KR").includes(region)) setRegion("");
+                    }}
+                  />
+                )}
+                {source !== "paste" && job.trim() && (
+                  <p>
+                    {t("현재 공고", "Current job")} · {title}
+                  </p>
+                )}
+                {sourceURL && partial && (
+                  <p role="status">
+                    {t(
+                      "요약만 불러왔어요. 원문에서 누락된 요건을 확인하세요.",
+                      "Summary only. Check the original.",
+                    )}
+                  </p>
+                )}
                 {sourceURL && (
                   <a href={sourceURL} target="_blank" rel="noreferrer">
                     {t("원본 공고 열기", "View posting")}
                   </a>
                 )}
-                {field(
-                  t("채용공고 붙여넣기", "Paste job description"),
-                  job,
-                  (s) => {
-                    if (!title || title === jobTitle(job)) T(jobTitle(s));
-                    J(s);
-                    if (!s.trim()) {
-                      setQuestion("");
-                      setURL("");
-                    }
-                    analyze(s);
-                  },
-                  true,
-                )}
-                {field(t("회사 · 직무", "Company · role"), title, T)}
+                {source === "paste" &&
+                  field(
+                    t("채용공고 붙여넣기", "Paste job description"),
+                    job,
+                    (s) => {
+                      if (!title || title === jobTitle(job)) T(jobTitle(s));
+                      J(s);
+                      if (!s.trim()) {
+                        setQuestion("");
+                        setURL("");
+                      }
+                      analyze(s);
+                    },
+                    true,
+                  )}
+                <details>
+                  <summary>
+                    {title && title + " · "}
+                    {t("제목 직접 수정", "Edit title")}
+                  </summary>
+                  {field(t("회사 · 직무", "Company · role"), title, T)}
+                </details>
                 <details>
                   <summary>{t("키워드 직접 수정", "Edit keywords")}</summary>{" "}
                   {field(
@@ -878,23 +952,30 @@ export default function Workspace({
                         key={v}
                         type="button"
                         aria-pressed={question === v}
-                        onClick={() => setQuestion(v)}
+                        onClick={() => setQuestion(question === v ? "" : v)}
                       >
                         {v}
                       </button>
                     ))}
                   </div>
                 )}
-                {kind === "자기소개서" &&
-                  field(
-                    t(
-                      "자기소개서 문항 (선택)",
-                      "Application question (optional)",
-                    ),
-                    question,
-                    setQuestion,
-                    true,
-                  )}
+                {kind === "자기소개서" && (
+                  <details>
+                    <summary>
+                      {t("문항 직접 입력", "Custom question")}
+                      {question && " · " + question}
+                    </summary>
+                    {field(
+                      t(
+                        "자기소개서 문항 (선택)",
+                        "Application question (optional)",
+                      ),
+                      question,
+                      setQuestion,
+                      true,
+                    )}
+                  </details>
+                )}
                 <Location
                   market={market}
                   value={region}
